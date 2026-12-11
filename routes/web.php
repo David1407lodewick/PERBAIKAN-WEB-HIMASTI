@@ -34,6 +34,8 @@ Route::get('/store', [PublicController::class, 'store'])->name('store');
 Route::get('/store/{produk}', [PublicController::class, 'produkDetail'])->name('store.detail');
 
 Route::get('/prestasi', [PublicController::class, 'prestasi'])->name('prestasi');
+Route::get('/prestasi/{prestasi}', [PublicController::class, 'prestasiDetail'])->name('prestasi.detail');
+Route::get('/prestasi/{prestasi}/gambar', [FileDownloadController::class, 'gambarPrestasiPublik'])->name('prestasi.gambar');
 Route::get('/pemira', [PublicController::class, 'pemira'])->name('pemira');
 Route::get('/kalender', [PublicController::class, 'kalender'])->name('kalender');
 Route::get('/keuangan', [PublicController::class, 'keuangan'])->name('keuangan.public');
@@ -61,6 +63,9 @@ Route::get('/media/{path}', [FileDownloadController::class, 'publicMedia'])
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login/anggota', [AuthController::class, 'loginAnggota'])->name('login.anggota');
 Route::post('/login/pengurus', [AuthController::class, 'loginPengurus'])->name('login.pengurus');
+Route::get('/auth/openid/redirect', [AuthController::class, 'redirectOpenId'])->name('auth.openid.redirect');
+Route::get('/auth/openid/callback', [AuthController::class, 'callbackOpenId'])->name('auth.openid.callback');
+Route::get('/sso/callback', [AuthController::class, 'callbackOpenId'])->name('sso.callback');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/login-gagal', [AuthController::class, 'showLoginGagal'])->name('auth.login_gagal');
@@ -184,16 +189,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware('pengurus.access:akademik')->group(function () {
         Route::get('/akademik', [AdminPanelController::class, 'akademik'])->name('akademik');
+        Route::get('/akademik/bank-soal/export', [AdminPanelController::class, 'exportBankSoalCsv'])->name('akademik.bank_soal.export');
+        Route::post('/akademik/bank-soal', [AdminPanelController::class, 'storeBankSoalAdmin'])->name('akademik.bank_soal.store');
         Route::post('/akademik/bank-soal/{bankSoal}/moderasi', [AdminPanelController::class, 'moderasiBankSoal'])->name('akademik.bank_soal.moderasi');
+        Route::post('/akademik/bank-soal/{bankSoal}', [AdminPanelController::class, 'updateBankSoalAdmin'])->name('akademik.bank_soal.update');
+        Route::delete('/akademik/bank-soal/{bankSoal}', [AdminPanelController::class, 'deleteBankSoalAdmin'])->name('akademik.bank_soal.delete');
         Route::post('/akademik/tutor/{permintaan}/proses', [AdminPanelController::class, 'prosesTutor'])->name('akademik.tutor.proses');
         Route::post('/akademik/tutor/{permintaan}/pengumuman', [AdminPanelController::class, 'buatPengumumanTutor'])->name('akademik.tutor.pengumuman');
         Route::post('/akademik/kalender', [AdminPanelController::class, 'storeAgendaKalender'])->name('akademik.kalender.store');
         Route::delete('/akademik/kalender/{agenda}', [AdminPanelController::class, 'deleteAgendaKalender'])->name('akademik.kalender.delete');
     });
 
+    Route::middleware('pengurus.access:hasil_rapat')->group(function () {
+        Route::get('/hasil-rapat', [AdminPanelController::class, 'hasilRapat'])->name('hasil_rapat');
+        Route::post('/hasil-rapat', [AdminPanelController::class, 'storeHasilRapat'])->name('hasil_rapat.store');
+        Route::post('/hasil-rapat/{rapat}', [AdminPanelController::class, 'updateHasilRapat'])->name('hasil_rapat.update');
+    });
+
     Route::middleware('pengurus.access:prestasi')->group(function () {
         Route::get('/prestasi', [AdminPanelController::class, 'prestasi'])->name('prestasi');
         Route::post('/prestasi/{prestasi}/verifikasi', [AdminPanelController::class, 'verifikasiPrestasi'])->name('prestasi.verifikasi');
+        Route::post('/prestasi/{prestasi}/detail', [AdminPanelController::class, 'updatePrestasiDetail'])->name('prestasi.detail');
     });
 
     Route::middleware('pengurus.access:kerja_sama')->group(function () {

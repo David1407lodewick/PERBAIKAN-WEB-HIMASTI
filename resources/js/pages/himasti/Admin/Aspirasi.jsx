@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { router } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
-function AspirasiCard({ a }) {
+function AspirasiCard({ a, canEdit }) {
     const [isi, setIsi] = useState("");
     const [status, setStatus] = useState(a.status);
 
@@ -40,33 +40,37 @@ function AspirasiCard({ a }) {
                 </div>
             )}
 
-            <form onSubmit={submit} className="stack" style={{ gap: "10px", paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
-                <textarea
-                    rows={2}
-                    required
-                    placeholder="Tulis tanggapan resmi MPH atas aspirasi ini..."
-                    value={isi}
-                    onChange={(e) => setIsi(e.target.value)}
-                    style={{ width: "100%", padding: "10px 14px", borderRadius: "12px", border: "1.5px solid var(--line)", fontSize: "15.5px" }}
-                />
-                <div className="row">
-                    <select
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                        style={{ padding: "9px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
-                    >
-                        <option value="Baru">Status: Baru</option>
-                        <option value="Diproses">Status: Diproses</option>
-                        <option value="Selesai">Status: Selesai</option>
-                    </select>
-                    <button type="submit" className="btn btn-primary btn-sm">Kirim Tanggapan &amp; Simpan Status</button>
-                </div>
-            </form>
+            {canEdit && (
+                <form onSubmit={submit} className="stack" style={{ gap: "10px", paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
+                    <textarea
+                        rows={2}
+                        required
+                        placeholder="Tulis tanggapan resmi MPH atas aspirasi ini..."
+                        value={isi}
+                        onChange={(e) => setIsi(e.target.value)}
+                        style={{ width: "100%", padding: "10px 14px", borderRadius: "12px", border: "1.5px solid var(--line)", fontSize: "15.5px" }}
+                    />
+                    <div className="row">
+                        <select
+                            value={status}
+                            onChange={(e) => setStatus(e.target.value)}
+                            style={{ padding: "9px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
+                        >
+                            <option value="Baru">Status: Baru</option>
+                            <option value="Diproses">Status: Diproses</option>
+                            <option value="Selesai">Status: Selesai</option>
+                        </select>
+                        <button type="submit" className="btn btn-primary btn-sm">Kirim Tanggapan &amp; Simpan Status</button>
+                    </div>
+                </form>
+            )}
         </div>
     );
 }
 
 export default function Aspirasi({ aspirasis = [], filters = {} }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("aspirasi");
     const [kategori, setKategori] = useState(filters.kategori || "");
     const [status, setStatus] = useState(filters.status || "");
 
@@ -122,7 +126,7 @@ export default function Aspirasi({ aspirasis = [], filters = {} }) {
                 {aspirasis.length === 0 ? (
                     <div className="card empty">Belum ada aspirasi masuk.</div>
                 ) : (
-                    aspirasis.map((a) => <AspirasiCard key={a.id} a={a} />)
+                    aspirasis.map((a) => <AspirasiCard key={a.id} a={a} canEdit={canEdit} />)
                 )}
             </div>
         </AdminLayout>

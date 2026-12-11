@@ -33,6 +33,14 @@ class EnsurePengurusAccess
             ])->toResponse($request)->setStatusCode(403);
         }
 
+        if (! $request->isMethod('GET') && ! $request->isMethod('HEAD')) {
+            if ($modul !== null && ! $akun->bolehKelola($modul)) {
+                return Inertia::render('himasti/Auth/Forbidden', [
+                    'pesan' => 'Peran Anda (' . $akun->peran . ') hanya memiliki akses lihat (hanya baca) pada modul ini.',
+                ])->toResponse($request)->setStatusCode(403);
+            }
+        }
+
         $request->attributes->set('pengurus', $akun);
 
         return $next($request);

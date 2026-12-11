@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
-function AlbumUploadCard({ album }) {
+function AlbumUploadCard({ album, canEdit }) {
     const [files, setFiles] = useState([]);
     const [keterangan, setKeterangan] = useState("");
     const [uploading, setUploading] = useState(false);
@@ -38,25 +38,27 @@ function AlbumUploadCard({ album }) {
                 </div>
             </div>
 
-            <form onSubmit={submitPhotos} className="row" style={{ alignItems: "end", background: "var(--surface)", padding: "14px", borderRadius: "14px" }}>
-                <div className="field" style={{ flex: 1, minWidth: "220px" }}>
-                    <label>Unggah Foto Galeri (Bisa pilih banyak foto sekaligus · JPG/PNG/WEBP)</label>
-                    <input
-                        type="file"
-                        multiple
-                        required
-                        accept=".jpg,.jpeg,.png,.webp"
-                        onChange={(e) => setFiles(Array.from(e.target.files || []))}
-                    />
-                </div>
-                <div className="field" style={{ flex: 1, minWidth: "200px" }}>
-                    <label>Keterangan Foto (opsional)</label>
-                    <input type="text" placeholder="Contoh: Sesi foto bersama peserta" value={keterangan} onChange={(e) => setKeterangan(e.target.value)} />
-                </div>
-                <button type="submit" className="btn btn-primary btn-sm" disabled={uploading}>
-                    {uploading ? "Mengunggah..." : `Unggah ${files.length > 0 ? `(${files.length} Foto)` : "Foto"}`}
-                </button>
-            </form>
+            {canEdit && (
+                <form onSubmit={submitPhotos} className="row" style={{ alignItems: "end", background: "var(--surface)", padding: "14px", borderRadius: "14px" }}>
+                    <div className="field" style={{ flex: 1, minWidth: "220px" }}>
+                        <label>Unggah Foto Galeri (Bisa pilih banyak foto sekaligus · JPG/PNG/WEBP)</label>
+                        <input
+                            type="file"
+                            multiple
+                            required
+                            accept=".jpg,.jpeg,.png,.webp"
+                            onChange={(e) => setFiles(Array.from(e.target.files || []))}
+                        />
+                    </div>
+                    <div className="field" style={{ flex: 1, minWidth: "200px" }}>
+                        <label>Keterangan Foto (opsional)</label>
+                        <input type="text" placeholder="Contoh: Sesi foto bersama peserta" value={keterangan} onChange={(e) => setKeterangan(e.target.value)} />
+                    </div>
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={uploading}>
+                        {uploading ? "Mengunggah..." : `Unggah ${files.length > 0 ? `(${files.length} Foto)` : "Foto"}`}
+                    </button>
+                </form>
+            )}
 
             {album.foto?.length > 0 && (
                 <div className="grid-4">
@@ -67,14 +69,16 @@ function AlbumUploadCard({ album }) {
                                 <span className="muted text-sm" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                     {f.keterangan || "Dokumentasi"}
                                 </span>
-                                <button
-                                    type="button"
-                                    className="btn btn-danger btn-sm"
-                                    style={{ padding: "4px 10px", fontSize: "13px" }}
-                                    onClick={() => confirm("Hapus foto ini?") && router.delete(`/admin/foto-galeri/${f.id}`, { preserveScroll: true })}
-                                >
-                                    Hapus
-                                </button>
+                                {canEdit && (
+                                    <button
+                                        type="button"
+                                        className="btn btn-danger btn-sm"
+                                        style={{ padding: "4px 10px", fontSize: "13px" }}
+                                        onClick={() => confirm("Hapus foto ini?") && router.delete(`/admin/foto-galeri/${f.id}`, { preserveScroll: true })}
+                                    >
+                                        Hapus
+                                    </button>
+                                )}
                             </div>
                         </div>
                     ))}
@@ -85,6 +89,8 @@ function AlbumUploadCard({ album }) {
 }
 
 export default function BeritaGaleri({ tab = "berita", beritas = [], albums = [], divisiList = [] }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("berita_galeri");
     const [activeTab, setActiveTab] = useState(tab);
 
     const beritaForm = useForm({
@@ -116,6 +122,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
 
                 {activeTab === "berita" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -164,6 +171,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
                                 Simpan Berita
                             </button>
                         </form>
+                        )}
 
                         <div className="card table-wrap">
                             <table>
@@ -172,7 +180,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
                                         <th>Gambar</th>
                                         <th>Judul &amp; Divisi</th>
                                         <th>Status</th>
-                                        <th>Aksi</th>
+                                        {canEdit && <th>Aksi</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -186,29 +194,31 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
                                                 <div className="muted text-sm">{b.divisi_nama} &middot; {b.tanggal_terbit || "-"}</div>
                                             </td>
                                             <td><span className={`badge ${generalStatusBadge(b.status)}`}>{b.status}</span></td>
-                                            <td>
-                                                <div className="row">
-                                                    <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
-                                                        Ganti Gambar
-                                                        <input
-                                                            type="file"
-                                                            hidden
-                                                            accept=".jpg,.jpeg,.png,.webp"
-                                                            onChange={(e) =>
-                                                                e.target.files[0] &&
-                                                                router.post(`/admin/berita/${b.id}/foto`, { gambar: e.target.files[0] }, { forceFormData: true, preserveScroll: true })
-                                                            }
-                                                        />
-                                                    </label>
-                                                    <button
-                                                        type="button"
-                                                        className="btn btn-danger btn-sm"
-                                                        onClick={() => confirm(`Hapus berita "${b.judul}"?`) && router.delete(`/admin/berita/${b.id}`)}
-                                                    >
-                                                        Hapus
-                                                    </button>
-                                                </div>
-                                            </td>
+                                            {canEdit && (
+                                                <td>
+                                                    <div className="row">
+                                                        <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
+                                                            Ganti Gambar
+                                                            <input
+                                                                type="file"
+                                                                hidden
+                                                                accept=".jpg,.jpeg,.png,.webp"
+                                                                onChange={(e) =>
+                                                                    e.target.files[0] &&
+                                                                    router.post(`/admin/berita/${b.id}/foto`, { gambar: e.target.files[0] }, { forceFormData: true, preserveScroll: true })
+                                                                }
+                                                            />
+                                                        </label>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-danger btn-sm"
+                                                            onClick={() => confirm(`Hapus berita "${b.judul}"?`) && router.delete(`/admin/berita/${b.id}`)}
+                                                        >
+                                                            Hapus
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
                                 </tbody>
@@ -219,6 +229,7 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
 
                 {activeTab === "galeri" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -247,8 +258,9 @@ export default function BeritaGaleri({ tab = "berita", beritas = [], albums = []
                                 Buat Album
                             </button>
                         </form>
+                        )}
 
-                        {albums.map((a) => <AlbumUploadCard key={a.id} album={a} />)}
+                        {albums.map((a) => <AlbumUploadCard key={a.id} album={a} canEdit={canEdit} />)}
                     </div>
                 )}
             </div>

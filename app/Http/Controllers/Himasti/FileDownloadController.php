@@ -102,6 +102,21 @@ class FileDownloadController extends Controller
         return $this->streamPrivate($prestasi->bukti, 'BuktiPrestasi_' . $prestasi->id . '.' . pathinfo($prestasi->bukti, PATHINFO_EXTENSION));
     }
 
+    public function gambarPrestasiPublik(Prestasi $prestasi)
+    {
+        abort_if($prestasi->status !== 'Disetujui', 404);
+
+        if (! empty($prestasi->foto) && Storage::disk('public')->exists($prestasi->foto)) {
+            return Storage::disk('public')->response($prestasi->foto);
+        }
+
+        if ($prestasi->isImageBukti() && Storage::disk('local')->exists($prestasi->bukti)) {
+            return Storage::disk('local')->response($prestasi->bukti);
+        }
+
+        abort(404);
+    }
+
     private function requirePengurus(Request $request, string $modul): AkunPengurus
     {
         $pid = $request->session()->get('pengurus_id');

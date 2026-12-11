@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
-function PendaftarOprecRow({ pf }) {
+function PendaftarOprecRow({ pf, canEdit }) {
     const [status, setStatus] = useState(pf.status);
     const [catatan, setCatatan] = useState(pf.catatan || "");
 
@@ -19,35 +19,39 @@ function PendaftarOprecRow({ pf }) {
             </td>
             <td style={{ maxWidth: "300px" }}>{pf.alasan}</td>
             <td><span className={`badge ${generalStatusBadge(pf.status)}`}>{pf.status}</span></td>
-            <td>
-                <div className="row">
-                    <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: "7px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
-                        <option value="Diproses">Diproses</option>
-                        <option value="Wawancara">Wawancara</option>
-                        <option value="Diterima">Diterima</option>
-                        <option value="Tidak Diterima">Tidak Diterima</option>
-                    </select>
-                    <input
-                        type="text"
-                        placeholder="Catatan panitia..."
-                        value={catatan}
-                        onChange={(e) => setCatatan(e.target.value)}
-                        style={{ padding: "7px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
-                    />
-                    <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        onClick={() => router.post(`/admin/oprec/pendaftar/${pf.id}`, { status, catatan }, { preserveScroll: true })}
-                    >
-                        Simpan
-                    </button>
-                </div>
-            </td>
+            {canEdit && (
+                <td>
+                    <div className="row">
+                        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: "7px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
+                            <option value="Diproses">Diproses</option>
+                            <option value="Wawancara">Wawancara</option>
+                            <option value="Diterima">Diterima</option>
+                            <option value="Tidak Diterima">Tidak Diterima</option>
+                        </select>
+                        <input
+                            type="text"
+                            placeholder="Catatan panitia..."
+                            value={catatan}
+                            onChange={(e) => setCatatan(e.target.value)}
+                            style={{ padding: "7px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
+                        />
+                        <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => router.post(`/admin/oprec/pendaftar/${pf.id}`, { status, catatan }, { preserveScroll: true })}
+                        >
+                            Simpan
+                        </button>
+                    </div>
+                </td>
+            )}
         </tr>
     );
 }
 
 export default function Oprec({ periodes = [], pendaftars = [] }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("oprec");
     const form = useForm({
         nama: "",
         tanggal_buka: "",
@@ -57,6 +61,7 @@ export default function Oprec({ periodes = [], pendaftars = [] }) {
     return (
         <AdminLayout title="Open Recruitment" pageTitle="Kelola Periode & Seleksi Open Recruitment">
             <div className="stack" style={{ gap: "24px" }}>
+                {canEdit && (
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -81,6 +86,7 @@ export default function Oprec({ periodes = [], pendaftars = [] }) {
                     </div>
                     <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Simpan Periode Oprec</button>
                 </form>
+                )}
 
                 <div className="card stack">
                     <h2>Daftar Periode Oprec</h2>
@@ -111,11 +117,11 @@ export default function Oprec({ periodes = [], pendaftars = [] }) {
                                         <th>Divisi &amp; Periode</th>
                                         <th>Alasan</th>
                                         <th>Status</th>
-                                        <th>Perbarui Seleksi</th>
+                                        {canEdit && <th>Perbarui Seleksi</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {pendaftars.map((pf) => <PendaftarOprecRow key={pf.id} pf={pf} />)}
+                                    {pendaftars.map((pf) => <PendaftarOprecRow key={pf.id} pf={pf} canEdit={canEdit} />)}
                                 </tbody>
                             </table>
                         </div>
