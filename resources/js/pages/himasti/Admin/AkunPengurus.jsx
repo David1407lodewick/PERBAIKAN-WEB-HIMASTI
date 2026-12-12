@@ -1,9 +1,11 @@
 import React from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
 export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin = false }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("akun_pengurus");
     const form = useForm({
         nama: "",
         username: "",
@@ -15,6 +17,7 @@ export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin
     return (
         <AdminLayout title="Akun Pengurus" pageTitle="Kelola Akun Pengurus & Hak Akses">
             <div className="stack" style={{ gap: "24px" }}>
+                {canEdit && (
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -65,6 +68,7 @@ export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin
                     </div>
                     <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Buat Akun Pengurus</button>
                 </form>
+                )}
 
                 <div className="card table-wrap">
                     <table>
@@ -74,7 +78,7 @@ export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin
                                 <th>Peran</th>
                                 <th>Divisi</th>
                                 <th>Status</th>
-                                <th>Aksi</th>
+                                {canEdit && <th>Aksi</th>}
                             </tr>
                         </thead>
                         <tbody>
@@ -87,21 +91,23 @@ export default function AkunPengurus({ akuns = [], divisiList = [], isSuperAdmin
                                     <td><span className="badge badge-info">{a.peran}</span></td>
                                     <td className="muted">{a.divisi_nama || "-"}</td>
                                     <td><span className={`badge ${generalStatusBadge(a.status)}`}>{a.status}</span></td>
-                                    <td>
-                                        {a.is_self ? (
-                                            <span className="muted text-sm">Akun Anda</span>
-                                        ) : a.locked_superadmin ? (
-                                            <span className="muted text-sm">Dilindungi</span>
-                                        ) : (
-                                            <button
-                                                type="button"
-                                                className="btn btn-outline btn-sm"
-                                                onClick={() => router.post(`/admin/akun-pengurus/${a.id}/toggle`, {}, { preserveScroll: true })}
-                                            >
-                                                {a.status === "Aktif" ? "Nonaktifkan" : "Aktifkan"}
-                                            </button>
-                                        )}
-                                    </td>
+                                    {canEdit && (
+                                        <td>
+                                            {a.is_self ? (
+                                                <span className="muted text-sm">Akun Anda</span>
+                                            ) : a.locked_superadmin ? (
+                                                <span className="muted text-sm">Dilindungi</span>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-outline btn-sm"
+                                                    onClick={() => router.post(`/admin/akun-pengurus/${a.id}/toggle`, {}, { preserveScroll: true })}
+                                                >
+                                                    {a.status === "Aktif" ? "Nonaktifkan" : "Aktifkan"}
+                                                </button>
+                                            )}
+                                        </td>
+                                    )}
                                 </tr>
                             ))}
                         </tbody>

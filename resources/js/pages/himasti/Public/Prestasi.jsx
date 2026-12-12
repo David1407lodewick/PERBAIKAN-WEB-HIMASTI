@@ -25,6 +25,7 @@ export default function Prestasi({ hallOfFame = [], prestasis }) {
             peraih_label: pr.nama_peraih,
             angkatan: null,
             tahun: pr.tanggal?.slice(-4) || "-",
+            image_url: pr.image_url,
             link_bukti: pr.link_bukti,
         }));
     }, [hallOfFame, prestasis]);
@@ -133,8 +134,12 @@ export default function Prestasi({ hallOfFame = [], prestasis }) {
                             <div className="grid-3">
                                 {visibleItems.map((pr) => {
                                     const metaParts = [pr.peraih_label, pr.angkatan, pr.tahun].filter(Boolean);
-                                    const cardBody = (
-                                        <>
+                                    return (
+                                        <Link
+                                            key={pr.id}
+                                            href={`/prestasi/${pr.id}`}
+                                            className="figma-prestasi-card"
+                                        >
                                             <MediaImage
                                                 src={pr.image_url}
                                                 alt={`${pr.capaian} — ${pr.nama_lomba}`}
@@ -151,23 +156,7 @@ export default function Prestasi({ hallOfFame = [], prestasis }) {
                                                     {metaParts.join(" · ")}
                                                 </div>
                                             </div>
-                                        </>
-                                    );
-
-                                    return pr.link_bukti ? (
-                                        <a
-                                            key={pr.id}
-                                            href={pr.link_bukti}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="figma-prestasi-card"
-                                        >
-                                            {cardBody}
-                                        </a>
-                                    ) : (
-                                        <article key={pr.id} className="figma-prestasi-card">
-                                            {cardBody}
-                                        </article>
+                                        </Link>
                                     );
                                 })}
                             </div>

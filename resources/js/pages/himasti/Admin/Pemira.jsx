@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 
-function PemiraBlock({ pm }) {
+function PemiraBlock({ pm, canEdit }) {
     const kandForm = useForm({
         nomor_urut: String((pm.kandidat?.length || 0) + 1),
         nama: "",
@@ -23,7 +23,7 @@ function PemiraBlock({ pm }) {
                     <span className={`badge ${pm.hasil_diumumkan ? "badge-ok" : "badge-warn"}`}>
                         {pm.hasil_diumumkan ? "Hasil Diumumkan" : "Belum Diumumkan"}
                     </span>
-                    {!pm.hasil_diumumkan && (
+                    {canEdit && !pm.hasil_diumumkan && (
                         <button
                             type="button"
                             className="btn btn-primary btn-sm"
@@ -39,11 +39,12 @@ function PemiraBlock({ pm }) {
             {pm.kandidat?.length > 0 && (
                 <div className="grid-2">
                     {pm.kandidat.map((k) => (
-                        <KandidatCard key={k.id} k={k} />
+                        <KandidatCard key={k.id} k={k} canEdit={canEdit} />
                     ))}
                 </div>
             )}
 
+            {canEdit && (
             <form
                 onSubmit={(e) => {
                     e.preventDefault();
@@ -82,43 +83,51 @@ function PemiraBlock({ pm }) {
                 </div>
                 <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Tambah Kandidat</button>
             </form>
+            )}
         </div>
     );
 }
 
-function KandidatCard({ k }) {
+function KandidatCard({ k, canEdit }) {
     const [suara, setSuara] = useState(String(k.perolehan_suara ?? 0));
     return (
         <div className="card stack" style={{ background: "var(--surface)", gap: "10px" }}>
             <MediaImage src={k.image_url} alt={k.nama} label={`Kandidat #${k.nomor_urut}`} height={160} />
             <strong>#{k.nomor_urut} — {k.nama}</strong>
             <div className="muted text-sm">{k.visi}</div>
-            <div className="row">
-                <input
-                    type="number"
-                    min="0"
-                    value={suara}
-                    onChange={(e) => setSuara(e.target.value)}
-                    style={{ width: "120px", padding: "8px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
-                />
-                <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() => router.post(`/admin/pemira/kandidat/${k.id}/suara`, { perolehan_suara: Number(suara) }, { preserveScroll: true })}
-                >
-                    Simpan Suara
-                </button>
-            </div>
+            {canEdit ? (
+                <div className="row">
+                    <input
+                        type="number"
+                        min="0"
+                        value={suara}
+                        onChange={(e) => setSuara(e.target.value)}
+                        style={{ width: "120px", padding: "8px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
+                    />
+                    <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => router.post(`/admin/pemira/kandidat/${k.id}/suara`, { perolehan_suara: Number(suara) }, { preserveScroll: true })}
+                    >
+                        Simpan Suara
+                    </button>
+                </div>
+            ) : (
+                <div className="muted text-sm">Perolehan suara: <strong>{k.perolehan_suara ?? 0}</strong></div>
+            )}
         </div>
     );
 }
 
 export default function Pemira({ pemiraList = [] }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("pemira");
     const form = useForm({ nama: "", tanggal_mulai: "", tanggal_selesai: "" });
 
     return (
         <AdminLayout title="Pemira" pageTitle="Kelola Pemilihan Raya (PEMIRA) HIMASTI">
             <div className="stack" style={{ gap: "24px" }}>
+                {canEdit && (
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -143,8 +152,9 @@ export default function Pemira({ pemiraList = [] }) {
                     </div>
                     <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Simpan Jadwal Pemira</button>
                 </form>
+                )}
 
-                {pemiraList.map((pm) => <PemiraBlock key={pm.id} pm={pm} />)}
+                {pemiraList.map((pm) => <PemiraBlock key={pm.id} pm={pm} canEdit={canEdit} />)}
             </div>
         </AdminLayout>
     );

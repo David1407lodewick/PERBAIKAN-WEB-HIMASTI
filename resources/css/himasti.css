@@ -4088,6 +4088,17 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   justify-content: center;
   padding: 36px 24px;
 }
+.figma-login-right-wrap {
+  width: 100%;
+  max-width: 448px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.figma-login-back {
+  align-self: flex-start;
+  text-decoration: none;
+}
 .figma-login-card {
   width: 100%;
   max-width: 448px;
@@ -4274,9 +4285,10 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
+  gap: 14px 20px;
   padding: 30px 30px 6px;
 }
+.adm-head-text { min-width: 0; flex: 1 1 260px; }
 .adm-head h1 {
   font-family: var(--display);
   font-size: 26px;
@@ -4285,13 +4297,27 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   line-height: 1.15;
 }
 .adm-head-sub { margin-top: 4px; font-size: 13px; color: #556782; }
-.adm-head-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.adm-head-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+@media (min-width: 960px) {
+  .adm-head { flex-wrap: nowrap; align-items: center; }
+  .adm-head-actions { flex-wrap: nowrap; }
+}
 .adm-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 9px 18px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-family: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -4304,7 +4330,7 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 }
 .adm-back-btn:hover { box-shadow: 0 6px 16px rgba(59, 130, 246, 0.2); }
 .adm-search {
-  width: 240px;
+  width: 210px;
   height: 38px;
   padding: 0 14px;
   border-radius: 10px;
@@ -4411,4 +4437,343 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   .adm-sidebar { position: static; height: auto; }
   .adm-head, .adm-content { padding-left: 16px; padding-right: 16px; }
   .adm-action-row { grid-template-columns: 1fr; gap: 6px; }
+}
+
+/* Penanda Peran Login di Header Admin (Gambar 6 & 7) */
+.adm-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 10px;
+  border-radius: 12px;
+  background: #DCFCE7;
+  border: 1px solid #86EFAC;
+  color: #166534;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.adm-role-pill-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #BBF7D0;
+  color: #15803D;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.adm-role-pill-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-size: 12px;
+}
+.adm-role-pill-text strong {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #14532D;
+}
+.adm-role-pill-text span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #166534;
+}
+.adm-role-pill.is-view {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1E40AF;
+}
+.adm-role-pill.is-view .adm-role-pill-icon {
+  background: #DBEAFE;
+  color: #1D4ED8;
+}
+.adm-role-pill.is-view .adm-role-pill-text strong {
+  color: #1E3A8A;
+}
+.adm-role-pill.is-view .adm-role-pill-text span {
+  color: #1E40AF;
+}
+
+/* Hasil Rapat Admin (Gambar 3 & 4) */
+.adm-rapat-kpi-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.adm-rapat-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E5ECF7;
+  border-radius: 12px;
+  padding: 6px;
+}
+.adm-rapat-tab {
+  border: 0;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.adm-rapat-tab.active {
+  background: #1D4ED8;
+  color: #FFFFFF;
+}
+.adm-rapat-filters {
+  display: grid;
+  grid-template-columns: 1fr 180px 160px;
+  gap: 12px;
+}
+.adm-rapat-filters input,
+.adm-rapat-filters select {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #D8E2F2;
+  background: #FFFFFF;
+  font-size: 13px;
+  color: #0F172A;
+}
+.adm-link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1D4ED8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.adm-rapat-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+.adm-rapat-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.adm-page-btn {
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #D8E2F2;
+  background: #FFFFFF;
+  color: #334155;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.adm-page-btn.active {
+  background: #0F1B4C;
+  border-color: #0F1B4C;
+  color: #FFFFFF;
+}
+.adm-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.adm-rapat-fieldset {
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #FFFFFF;
+}
+.adm-rapat-legend {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0F1B4C;
+}
+.adm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 27, 76, 0.48);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 60;
+}
+.adm-modal-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 24px;
+  width: min(620px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(15, 27, 76, 0.25);
+}
+.adm-store-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 6px;
+}
+.adm-store-wa-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  flex: 1 1 360px;
+  max-width: 660px;
+  margin-left: auto;
+}
+.adm-akd-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.adm-akd-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.adm-akd-tabs-card {
+  background: #FFFFFF;
+  border: 1px solid #E5ECF7;
+  border-radius: 14px;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+}
+.adm-link-danger {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #DC2626;
+  cursor: pointer;
+}
+.adm-link-danger:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .adm-rapat-filters { grid-template-columns: 1fr; }
+}
+
+/* Detail Prestasi Publik (Gambar 8) */
+.figma-prestasi-detail-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 112px 0 36px;
+  background: linear-gradient(180deg, #EAF3FD 0%, #FAFBFD 100%);
+}
+.figma-prestasi-detail-wave {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 150px;
+  pointer-events: none;
+}
+.figma-prestasi-detail-wave svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.figma-prestasi-detail-top {
+  position: relative;
+  z-index: 2;
+}
+.figma-prestasi-detail-card {
+  max-width: 820px;
+  margin: 0 auto;
+  background: #FFFFFF;
+  border: 1px solid #E5ECF7;
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 14px 36px rgba(15, 27, 76, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.figma-prestasi-detail-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.figma-prestasi-detail-cat {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #E8F0FD;
+  color: #1E40AF;
+  font-size: 12px;
+  font-weight: 800;
+}
+.figma-prestasi-detail-info {
+  font-size: 13px;
+  color: #64748B;
+  font-weight: 600;
+}
+.figma-prestasi-detail-title {
+  font-family: var(--display);
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 900;
+  color: #0F1B4C;
+  line-height: 1.25;
+}
+.figma-prestasi-detail-media {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.figma-prestasi-detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: #334155;
+}
+.figma-prestasi-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  color: #1D4ED8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.figma-prestasi-detail-foot {
+  padding-top: 4px;
+}
+.figma-prestasi-detail-back-navy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #527BC0 0%, #24457F 100%);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(36, 69, 127, 0.25);
+}
+.figma-prestasi-detail-back-navy:hover {
+  filter: brightness(1.06);
 }

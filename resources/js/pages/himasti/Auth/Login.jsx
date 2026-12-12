@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Head, Link, useForm } from "@inertiajs/react";
-import { ShieldAlert } from "lucide-react";
+import { Head, Link, router, useForm } from "@inertiajs/react";
+import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { FlashAlert } from "../../../himasti/components/SharedUI";
 
 export default function Login({
@@ -10,6 +10,7 @@ export default function Login({
     sisaMenit,
     oldUsername = "",
     errorMsg = null,
+    oidcEnabled = false,
 }) {
     const [tab, setTab] = useState(activeTab === "pengurus" ? "pengurus" : "anggota");
     const [showForgotNote, setShowForgotNote] = useState(false);
@@ -32,6 +33,14 @@ export default function Login({
     const submitPengurus = (e) => {
         e.preventDefault();
         pengurusForm.post("/login/pengurus");
+    };
+
+    const handleBack = () => {
+        if (typeof window !== "undefined" && window.history.length > 1) {
+            window.history.back();
+        } else {
+            router.visit("/");
+        }
     };
 
     return (
@@ -72,7 +81,11 @@ export default function Login({
 
                 {/* Panel Kanan Kartu Login Putih persis Figma */}
                 <section className="figma-login-right">
-                    <div className="figma-login-card">
+                    <div className="figma-login-right-wrap">
+                        <button type="button" className="adm-back-btn figma-login-back" onClick={handleBack}>
+                            <ArrowLeft size={14} /> Kembali
+                        </button>
+                        <div className="figma-login-card">
                         <h2>Masuk</h2>
                         <div className="figma-login-sub">Pilih peran masuk Anda.</div>
 
@@ -138,56 +151,83 @@ export default function Login({
                         )}
 
                         {tab === "anggota" ? (
-                            <form onSubmit={submitAnggota} className="stack" style={{ gap: "16px" }}>
-                                <div className="figma-login-field">
-                                    <label htmlFor="sdi_identifier">Email / NIM</label>
-                                    <input
-                                        id="sdi_identifier"
-                                        type="text"
-                                        required
-                                        autoComplete="username"
-                                        className="figma-login-input"
-                                        placeholder="nama@del.ac.id"
-                                        value={anggotaForm.data.sdi_identifier}
-                                        onChange={(e) => anggotaForm.setData("sdi_identifier", e.target.value)}
-                                    />
-                                </div>
-                                <div className="figma-login-field">
-                                    <label htmlFor="anggota_password">Kata sandi</label>
-                                    <input
-                                        id="anggota_password"
-                                        type="password"
-                                        required
-                                        autoComplete="current-password"
-                                        className="figma-login-input"
-                                        placeholder="••••••••"
-                                        value={anggotaForm.data.password}
-                                        onChange={(e) => anggotaForm.setData("password", e.target.value)}
-                                    />
-                                </div>
-
-                                <button
-                                    type="button"
-                                    className="figma-login-forgot"
-                                    onClick={() => setShowForgotNote((v) => !v)}
-                                >
-                                    Lupa kata sandi?
-                                </button>
-
-                                {showForgotNote && (
-                                    <div style={{ fontSize: "12.5px", color: "#475569", background: "#F1F5F9", padding: "10px 12px", borderRadius: "8px" }}>
-                                        Hubungi layanan SDI Institut Teknologi Del untuk pemulihan kata sandi akun kampus Anda.
+                            oidcEnabled ? (
+                                <div className="stack" style={{ gap: "16px" }}>
+                                    <div
+                                        style={{
+                                            fontSize: "13px",
+                                            lineHeight: 1.55,
+                                            color: "#334155",
+                                            background: "#F8FAFC",
+                                            border: "1px solid #E2E8F0",
+                                            borderRadius: "10px",
+                                            padding: "12px 14px",
+                                        }}
+                                    >
+                                        Autentikasi anggota menggunakan Single Sign-On <strong>SDI Institut Teknologi Del</strong> khusus mahasiswa aktif <strong>S1 Informatika</strong>.
                                     </div>
-                                )}
+                                    <button
+                                        type="button"
+                                        className="figma-login-submit"
+                                        onClick={() => {
+                                            window.location.assign("/auth/openid/redirect");
+                                        }}
+                                    >
+                                        Masuk dengan Akun SDI IT Del
+                                    </button>
+                                </div>
+                            ) : (
+                                <form onSubmit={submitAnggota} className="stack" style={{ gap: "16px" }}>
+                                    <div className="figma-login-field">
+                                        <label htmlFor="sdi_identifier">Email / NIM</label>
+                                        <input
+                                            id="sdi_identifier"
+                                            type="text"
+                                            required
+                                            autoComplete="username"
+                                            className="figma-login-input"
+                                            placeholder="nama@del.ac.id"
+                                            value={anggotaForm.data.sdi_identifier}
+                                            onChange={(e) => anggotaForm.setData("sdi_identifier", e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="figma-login-field">
+                                        <label htmlFor="anggota_password">Kata sandi</label>
+                                        <input
+                                            id="anggota_password"
+                                            type="password"
+                                            required
+                                            autoComplete="current-password"
+                                            className="figma-login-input"
+                                            placeholder="••••••••"
+                                            value={anggotaForm.data.password}
+                                            onChange={(e) => anggotaForm.setData("password", e.target.value)}
+                                        />
+                                    </div>
 
-                                <button
-                                    type="submit"
-                                    className="figma-login-submit"
-                                    disabled={anggotaForm.processing}
-                                >
-                                    {anggotaForm.processing ? "Memproses..." : "Masuk"}
-                                </button>
-                            </form>
+                                    <button
+                                        type="button"
+                                        className="figma-login-forgot"
+                                        onClick={() => setShowForgotNote((v) => !v)}
+                                    >
+                                        Lupa kata sandi?
+                                    </button>
+
+                                    {showForgotNote && (
+                                        <div style={{ fontSize: "12.5px", color: "#475569", background: "#F1F5F9", padding: "10px 12px", borderRadius: "8px" }}>
+                                            Hubungi layanan SDI Institut Teknologi Del untuk pemulihan kata sandi akun kampus Anda.
+                                        </div>
+                                    )}
+
+                                    <button
+                                        type="submit"
+                                        className="figma-login-submit"
+                                        disabled={anggotaForm.processing}
+                                    >
+                                        {anggotaForm.processing ? "Memproses..." : "Masuk"}
+                                    </button>
+                                </form>
+                            )
                         ) : (
                             <form onSubmit={submitPengurus} className="stack" style={{ gap: "16px" }}>
                                 <div className="figma-login-field">
@@ -240,6 +280,7 @@ export default function Login({
                                 </button>
                             </form>
                         )}
+                        </div>
                     </div>
                 </section>
             </div>

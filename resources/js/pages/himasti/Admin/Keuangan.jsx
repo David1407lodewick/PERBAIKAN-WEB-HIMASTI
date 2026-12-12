@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import { Download, Printer } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { formatRupiah, kasStatusBadge } from "../../../himasti/lib/format";
 
-function KasKelasRow({ row, defaultDate, selected, onToggle }) {
+function KasKelasRow({ row, defaultDate, selected, onToggle, canEdit }) {
     const [tanggal, setTanggal] = useState(row.tanggal_bayar || defaultDate);
     const [nominal, setNominal] = useState(String(row.nominal));
     const [catatan, setCatatan] = useState(row.catatan || "");
@@ -13,16 +13,18 @@ function KasKelasRow({ row, defaultDate, selected, onToggle }) {
 
     return (
         <tr>
-            <td>
-                {!lunas && (
-                    <input
-                        type="checkbox"
-                        checked={selected}
-                        onChange={() => onToggle(row.id)}
-                        aria-label={`Pilih kelas ${row.kelas_kode}`}
-                    />
-                )}
-            </td>
+            {canEdit && (
+                <td>
+                    {!lunas && (
+                        <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={() => onToggle(row.id)}
+                            aria-label={`Pilih kelas ${row.kelas_kode}`}
+                        />
+                    )}
+                </td>
+            )}
             <td>
                 <strong>{row.kelas_kode}</strong>
                 <div className="muted text-sm">{row.kelas_nama}</div>
@@ -34,7 +36,7 @@ function KasKelasRow({ row, defaultDate, selected, onToggle }) {
                 )}
             </td>
             <td>
-                {lunas ? (
+                {lunas || !canEdit ? (
                     <strong>{formatRupiah(row.nominal)}</strong>
                 ) : (
                     <div className="row" style={{ gap: "8px" }}>
@@ -61,34 +63,36 @@ function KasKelasRow({ row, defaultDate, selected, onToggle }) {
                     </div>
                 )}
             </td>
-            <td>
-                {lunas ? (
-                    <button
-                        type="button"
-                        className="btn btn-danger btn-sm"
-                        onClick={() =>
-                            confirm(`Batalkan status Sudah Bayar untuk kelas ${row.kelas_kode}? Pemasukan terkait akan otomatis dihapus.`) &&
-                            router.post(`/admin/keuangan/kas/${row.id}/batal`, {}, { preserveScroll: true })
-                        }
-                    >
-                        Batalkan Bayar
-                    </button>
-                ) : (
-                    <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        onClick={() =>
-                            router.post(`/admin/keuangan/kas/${row.id}/bayar`, {
-                                tanggal_bayar: tanggal,
-                                nominal: Number(nominal),
-                                catatan,
-                            }, { preserveScroll: true })
-                        }
-                    >
-                        Tandai Sudah Bayar
-                    </button>
-                )}
-            </td>
+            {canEdit && (
+                <td>
+                    {lunas ? (
+                        <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={() =>
+                                confirm(`Batalkan status Sudah Bayar untuk kelas ${row.kelas_kode}? Pemasukan terkait akan otomatis dihapus.`) &&
+                                router.post(`/admin/keuangan/kas/${row.id}/batal`, {}, { preserveScroll: true })
+                            }
+                        >
+                            Batalkan Bayar
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() =>
+                                router.post(`/admin/keuangan/kas/${row.id}/bayar`, {
+                                    tanggal_bayar: tanggal,
+                                    nominal: Number(nominal),
+                                    catatan,
+                                }, { preserveScroll: true })
+                            }
+                        >
+                            Tandai Sudah Bayar
+                        </button>
+                    )}
+                </td>
+            )}
         </tr>
     );
 }
@@ -109,6 +113,8 @@ export default function Keuangan({
     exportKasUrl,
     cetakUrl,
 }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("keuangan");
     const [activeTab, setActiveTab] = useState(tab);
     const today = new Date().toISOString().slice(0, 10);
     const [bulkIds, setBulkIds] = useState([]);
@@ -195,6 +201,7 @@ export default function Keuangan({
                 {/* TAB 1: UANG KAS PER KELAS */}
                 {activeTab === "kas" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -232,6 +239,7 @@ export default function Keuangan({
                                 Buat Periode Kas
                             </button>
                         </form>
+                        )}
 
                         <div className="card stack" style={{ gap: "18px" }}>
                             <div className="row-between">
@@ -279,7 +287,7 @@ export default function Keuangan({
                                         </div>
                                     </div>
 
-                                    {bulkIds.length > 0 && (
+                                    {canEdit && bulkIds.length > 0 && (
                                         <form onSubmit={submitBulkBayar} className="alert alert-info row-between" style={{ marginBottom: 0 }}>
                                             <strong>{bulkIds.length} kelas dipilih untuk ditandai Sudah Bayar sekaligus:</strong>
                                             <div className="row">
@@ -294,11 +302,11 @@ export default function Keuangan({
                                         <table>
                                             <thead>
                                                 <tr>
-                                                    <th style={{ width: "36px" }}>Pilih</th>
+                                                    {canEdit && <th style={{ width: "36px" }}>Pilih</th>}
                                                     <th>Kelas</th>
                                                     <th>Status</th>
-                                                    <th>Tanggal, Nominal &amp; Catatan</th>
-                                                    <th>Aksi</th>
+                                                    <th>{canEdit ? "Tanggal, Nominal & Catatan" : "Nominal"}</th>
+                                                    {canEdit && <th>Aksi</th>}
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -309,6 +317,7 @@ export default function Keuangan({
                                                         defaultDate={today}
                                                         selected={bulkIds.includes(row.id)}
                                                         onToggle={toggleBulkId}
+                                                        canEdit={canEdit}
                                                     />
                                                 ))}
                                             </tbody>
@@ -407,6 +416,7 @@ export default function Keuangan({
                             </div>
                         </div>
 
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -451,6 +461,7 @@ export default function Keuangan({
                             </div>
                             <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Simpan Transaksi</button>
                         </form>
+                        )}
 
                         <div className="card table-wrap">
                             <table>
@@ -480,7 +491,7 @@ export default function Keuangan({
                                                     {t.bukti_url && (
                                                         <a href={t.bukti_url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">Bukti</a>
                                                     )}
-                                                    {!t.is_kas_kelas && (
+                                                    {canEdit && !t.is_kas_kelas && (
                                                         <button
                                                             type="button"
                                                             className="btn btn-danger btn-sm"
@@ -501,7 +512,8 @@ export default function Keuangan({
 
                 {/* TAB 4: MASTER KELAS */}
                 {activeTab === "kelas" && (
-                    <div className="grid-2" style={{ alignItems: "start" }}>
+                    <div className={canEdit ? "grid-2" : "stack"} style={{ alignItems: "start" }}>
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -533,6 +545,7 @@ export default function Keuangan({
                             </div>
                             <button type="submit" className="btn btn-primary btn-sm" style={{ alignSelf: "flex-start" }}>Tambah Kelas</button>
                         </form>
+                        )}
 
                         <div className="card table-wrap">
                             <table>
@@ -541,7 +554,7 @@ export default function Keuangan({
                                         <th>Kode</th>
                                         <th>Nama</th>
                                         <th>Status</th>
-                                        <th>Aksi</th>
+                                        {canEdit && <th>Aksi</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -554,15 +567,17 @@ export default function Keuangan({
                                                     {k.aktif ? "Aktif" : "Nonaktif"}
                                                 </span>
                                             </td>
-                                            <td>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline btn-sm"
-                                                    onClick={() => router.post(`/admin/keuangan/kelas/${k.id}/toggle`, {}, { preserveScroll: true })}
-                                                >
-                                                    {k.aktif ? "Nonaktifkan" : "Aktifkan"}
-                                                </button>
-                                            </td>
+                                            {canEdit && (
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-outline btn-sm"
+                                                        onClick={() => router.post(`/admin/keuangan/kelas/${k.id}/toggle`, {}, { preserveScroll: true })}
+                                                    >
+                                                        {k.aktif ? "Nonaktifkan" : "Aktifkan"}
+                                                    </button>
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
                                 </tbody>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { anggotaStatusBadge } from "../../../himasti/lib/format";
 
@@ -10,6 +10,8 @@ export default function Anggota({
     ringkasan = {},
     filters = {},
 }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("anggota");
     const [statusFilter, setStatusFilter] = useState(filters.status || "");
     const [kelasFilter, setKelasFilter] = useState(filters.kelas_id || "");
     const [q, setQ] = useState(filters.q || "");
@@ -104,7 +106,7 @@ export default function Anggota({
                     </div>
                 </div>
 
-                {editing && (
+                {canEdit && editing && (
                     <form onSubmit={submitEdit} className="card stack" style={{ borderColor: "var(--primary)", background: "var(--accent-soft)" }}>
                         <div className="row-between">
                             <h2>Edit Anggota: {editing.nama} ({editing.nim})</h2>
@@ -151,6 +153,7 @@ export default function Anggota({
                     </form>
                 )}
 
+                {canEdit && (
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -207,6 +210,7 @@ export default function Anggota({
                         Tambah Anggota
                     </button>
                 </form>
+                )}
 
                 <div className="card stack">
                     <form onSubmit={applyFilter} className="grid-4" style={{ alignItems: "end" }}>
@@ -245,7 +249,7 @@ export default function Anggota({
                         </div>
                     </form>
 
-                    {selectedIds.length > 0 && (
+                    {canEdit && selectedIds.length > 0 && (
                         <form onSubmit={submitBulk} className="alert alert-info row-between" style={{ marginBottom: 0 }}>
                             <strong>{selectedIds.length} anggota dipilih untuk ubah status massal:</strong>
                             <div className="row">
@@ -265,31 +269,35 @@ export default function Anggota({
                         <table>
                             <thead>
                                 <tr>
-                                    <th style={{ width: "42px" }}>
-                                        <input
-                                            type="checkbox"
-                                            checked={anggotas.length > 0 && selectedIds.length === anggotas.length}
-                                            onChange={(e) => toggleAll(e.target.checked)}
-                                            aria-label="Pilih semua anggota"
-                                        />
-                                    </th>
+                                    {canEdit && (
+                                        <th style={{ width: "42px" }}>
+                                            <input
+                                                type="checkbox"
+                                                checked={anggotas.length > 0 && selectedIds.length === anggotas.length}
+                                                onChange={(e) => toggleAll(e.target.checked)}
+                                                aria-label="Pilih semua anggota"
+                                            />
+                                        </th>
+                                    )}
                                     <th>NIM &amp; Nama</th>
                                     <th>Kelas / Angkatan</th>
                                     <th>Status</th>
-                                    <th>Aksi</th>
+                                    {canEdit && <th>Aksi</th>}
                                 </tr>
                             </thead>
                             <tbody>
                                 {anggotas.map((a) => (
                                     <tr key={a.id}>
-                                        <td>
-                                            <input
-                                                type="checkbox"
-                                                checked={selectedIds.includes(a.id)}
-                                                onChange={() => toggleSelect(a.id)}
-                                                aria-label={`Pilih ${a.nama}`}
-                                            />
-                                        </td>
+                                        {canEdit && (
+                                            <td>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedIds.includes(a.id)}
+                                                    onChange={() => toggleSelect(a.id)}
+                                                    aria-label={`Pilih ${a.nama}`}
+                                                />
+                                            </td>
+                                        )}
                                         <td>
                                             <strong>{a.nama}</strong>
                                             <div className="muted text-sm">{a.nim} &middot; {a.email}</div>
@@ -301,11 +309,13 @@ export default function Anggota({
                                         <td>
                                             <span className={`badge ${anggotaStatusBadge(a.status)}`}>{a.status}</span>
                                         </td>
-                                        <td>
-                                            <button type="button" className="btn btn-outline btn-sm" onClick={() => startEdit(a)}>
-                                                Edit / Ubah Status
-                                            </button>
-                                        </td>
+                                        {canEdit && (
+                                            <td>
+                                                <button type="button" className="btn btn-outline btn-sm" onClick={() => startEdit(a)}>
+                                                    Edit / Ubah Status
+                                                </button>
+                                            </td>
+                                        )}
                                     </tr>
                                 ))}
                             </tbody>

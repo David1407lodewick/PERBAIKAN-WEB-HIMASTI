@@ -109,6 +109,7 @@ class HandleInertiaRequests extends Middleware
             'divisi_nama' => $p->divisi?->nama,
             'adalah_akademik' => $p->adalahKetuaDivisiPendidikan(),
             'allowed_modules' => $p->allowedModules(),
+            'editable_modules' => $p->editableModules(),
         ];
     }
 }

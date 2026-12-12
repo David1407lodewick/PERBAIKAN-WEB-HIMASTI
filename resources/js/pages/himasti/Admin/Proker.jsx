@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
-function ProkerCard({ pk, canReview }) {
+function ProkerCard({ pk, canReview, canEdit }) {
     const [status, setStatus] = useState(pk.status);
     const [jenisDoc, setJenisDoc] = useState("proposal");
     const [docFile, setDocFile] = useState(null);
@@ -45,44 +45,46 @@ function ProkerCard({ pk, canReview }) {
                     </div>
                 </div>
 
-                <div className="row">
-                    <select
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                        style={{ padding: "8px 12px", borderRadius: "10px", border: "1.5px solid var(--line)", fontSize: "14.5px" }}
-                    >
-                        <option value="Rencana">Rencana</option>
-                        <option value="Berjalan">Berjalan</option>
-                        <option value="Selesai">Selesai</option>
-                        <option value="Batal">Batal</option>
-                    </select>
-                    <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        onClick={() => router.post(`/admin/proker/${pk.id}/status`, { status }, { preserveScroll: true })}
-                    >
-                        Ubah Status
-                    </button>
-                    <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
-                        Ganti Gambar
-                        <input
-                            type="file"
-                            hidden
-                            accept=".jpg,.jpeg,.png,.webp"
-                            onChange={(e) =>
-                                e.target.files[0] &&
-                                router.post(`/admin/proker/${pk.id}/foto`, { gambar: e.target.files[0] }, { forceFormData: true, preserveScroll: true })
-                            }
-                        />
-                    </label>
-                    <button
-                        type="button"
-                        className="btn btn-danger btn-sm"
-                        onClick={() => confirm(`Hapus program kerja "${pk.nama}"?`) && router.delete(`/admin/proker/${pk.id}`)}
-                    >
-                        Hapus
-                    </button>
-                </div>
+                {canEdit && (
+                    <div className="row">
+                        <select
+                            value={status}
+                            onChange={(e) => setStatus(e.target.value)}
+                            style={{ padding: "8px 12px", borderRadius: "10px", border: "1.5px solid var(--line)", fontSize: "14.5px" }}
+                        >
+                            <option value="Rencana">Rencana</option>
+                            <option value="Berjalan">Berjalan</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Batal">Batal</option>
+                        </select>
+                        <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            onClick={() => router.post(`/admin/proker/${pk.id}/status`, { status }, { preserveScroll: true })}
+                        >
+                            Ubah Status
+                        </button>
+                        <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
+                            Ganti Gambar
+                            <input
+                                type="file"
+                                hidden
+                                accept=".jpg,.jpeg,.png,.webp"
+                                onChange={(e) =>
+                                    e.target.files[0] &&
+                                    router.post(`/admin/proker/${pk.id}/foto`, { gambar: e.target.files[0] }, { forceFormData: true, preserveScroll: true })
+                                }
+                            />
+                        </label>
+                        <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            onClick={() => confirm(`Hapus program kerja "${pk.nama}"?`) && router.delete(`/admin/proker/${pk.id}`)}
+                        >
+                            Hapus
+                        </button>
+                    </div>
+                )}
             </div>
 
             {pk.catatan_tinjauan && (
@@ -106,17 +108,19 @@ function ProkerCard({ pk, canReview }) {
                             <span className="badge badge-warn">LPJ belum diunggah</span>
                         )}
                     </div>
-                    <div className="row">
-                        <select value={jenisDoc} onChange={(e) => setJenisDoc(e.target.value)} style={{ padding: "8px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
-                            <option value="proposal">Proposal</option>
-                            <option value="lpj">LPJ</option>
-                        </select>
-                        <input type="file" accept=".pdf" required onChange={(e) => setDocFile(e.target.files[0])} />
-                        <button type="submit" className="btn btn-primary btn-sm">Unggah PDF</button>
-                    </div>
+                    {canEdit && (
+                        <div className="row">
+                            <select value={jenisDoc} onChange={(e) => setJenisDoc(e.target.value)} style={{ padding: "8px 10px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
+                                <option value="proposal">Proposal</option>
+                                <option value="lpj">LPJ</option>
+                            </select>
+                            <input type="file" accept=".pdf" required onChange={(e) => setDocFile(e.target.files[0])} />
+                            <button type="submit" className="btn btn-primary btn-sm">Unggah PDF</button>
+                        </div>
+                    )}
                 </form>
 
-                {canReview && (
+                {canEdit && canReview && (
                     <form onSubmit={tinjau} className="stack" style={{ gap: "10px" }}>
                         <strong>Tinjauan BPH</strong>
                         <div className="row">
@@ -141,6 +145,8 @@ function ProkerCard({ pk, canReview }) {
 }
 
 export default function Proker({ prokers = [], divisiList = [], canReview = false }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("proker");
     const form = useForm({
         divisi_id: divisiList[0]?.id || "",
         nama: "",
@@ -163,6 +169,7 @@ export default function Proker({ prokers = [], divisiList = [], canReview = fals
     return (
         <AdminLayout title="Program Kerja" pageTitle="Kelola Program Kerja, Proposal & LPJ">
             <div className="stack" style={{ gap: "24px" }}>
+                {canEdit && (
                 <form onSubmit={submit} className="card stack">
                     <h2>Tambah Program Kerja Baru</h2>
                     <div className="grid-3">
@@ -212,11 +219,12 @@ export default function Proker({ prokers = [], divisiList = [], canReview = fals
                         Simpan Program Kerja
                     </button>
                 </form>
+                )}
 
                 {prokers.length === 0 ? (
                     <div className="card empty">Belum ada program kerja tercatat.</div>
                 ) : (
-                    prokers.map((pk) => <ProkerCard key={pk.id} pk={pk} canReview={canReview} />)
+                    prokers.map((pk) => <ProkerCard key={pk.id} pk={pk} canReview={canReview} canEdit={canEdit} />)
                 )}
             </div>
         </AdminLayout>

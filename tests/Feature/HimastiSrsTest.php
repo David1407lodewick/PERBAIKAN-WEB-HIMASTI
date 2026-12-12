@@ -120,14 +120,17 @@ class HimastiSrsTest extends TestCase
         $pemira = AkunPengurus::where('username', 'pemira')->firstOrFail();
         $mph = AkunPengurus::where('username', 'mph')->firstOrFail();
 
-        // RBAC: hanya Bendahara & Super Admin yang boleh mengakses /admin/keuangan
+        // RBAC Tabel 1: Bendahara & Super Admin = Mode Edit (E); peran lain = Mode Lihat (L: GET 200, POST 403)
         $this->withSession(['pengurus_id' => $bendahara->id])->get('/admin/keuangan')->assertStatus(200);
         $this->withSession(['pengurus_id' => $superAdmin->id])->get('/admin/keuangan')->assertStatus(200);
-        $this->withSession(['pengurus_id' => $bph->id])->get('/admin/keuangan')->assertStatus(403);
-        $this->withSession(['pengurus_id' => $kadiv->id])->get('/admin/keuangan')->assertStatus(403);
-        $this->withSession(['pengurus_id' => $pemira->id])->get('/admin/keuangan')->assertStatus(403);
-        $this->withSession(['pengurus_id' => $mph->id])->get('/admin/keuangan')->assertStatus(403);
+        $this->withSession(['pengurus_id' => $bph->id])->get('/admin/keuangan')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $kadiv->id])->get('/admin/keuangan')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $pemira->id])->get('/admin/keuangan')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $mph->id])->get('/admin/keuangan')->assertStatus(200);
         $this->withSession(['pengurus_id' => $bph->id])->post('/admin/keuangan/periode-kas', [])->assertStatus(403);
+        $this->withSession(['pengurus_id' => $kadiv->id])->post('/admin/keuangan/periode-kas', [])->assertStatus(403);
+        $this->withSession(['pengurus_id' => $pemira->id])->post('/admin/keuangan/periode-kas', [])->assertStatus(403);
+        $this->withSession(['pengurus_id' => $mph->id])->post('/admin/keuangan/periode-kas', [])->assertStatus(403);
 
         // Master 8 kelas tersedia (11IF1..14IF2)
         $this->assertEquals(8, Kelas::where('aktif', true)->count());
@@ -379,23 +382,50 @@ class HimastiSrsTest extends TestCase
         $pemira = AkunPengurus::where('username', 'pemira')->firstOrFail();
         $mph = AkunPengurus::where('username', 'mph')->firstOrFail();
 
-        // Matriks RBAC Resmi SRS Tabel 5:
-        // MOD-07 Open Recruitment: Super Admin, BPH, Bendahara
+        // Matriks RBAC Resmi Tabel 1:
+        // Open Recruitment: Super Admin, BPH, Bendahara = E; Panitia Pemira, MPH = L (GET 200, POST 403)
         $this->withSession(['pengurus_id' => $superAdmin->id])->get('/admin/oprec')->assertStatus(200);
         $this->withSession(['pengurus_id' => $bph->id])->get('/admin/oprec')->assertStatus(200);
         $this->withSession(['pengurus_id' => $bendahara->id])->get('/admin/oprec')->assertStatus(200);
-        $this->withSession(['pengurus_id' => $pemira->id])->get('/admin/oprec')->assertStatus(403);
-        $this->withSession(['pengurus_id' => $mph->id])->get('/admin/oprec')->assertStatus(403);
+        $this->withSession(['pengurus_id' => $pemira->id])->get('/admin/oprec')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $mph->id])->get('/admin/oprec')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $pemira->id])->post('/admin/oprec/periode', [])->assertStatus(403);
+        $this->withSession(['pengurus_id' => $mph->id])->post('/admin/oprec/periode', [])->assertStatus(403);
 
-        // MOD-11 Pemira: Super Admin & Panitia Pemira
+        // Pemira: Super Admin & Panitia Pemira = E; BPH = L (GET 200, POST 403)
         $this->withSession(['pengurus_id' => $pemira->id])->get('/admin/pemira')->assertStatus(200);
-        $this->withSession(['pengurus_id' => $bph->id])->get('/admin/pemira')->assertStatus(403);
+        $this->withSession(['pengurus_id' => $bph->id])->get('/admin/pemira')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $bph->id])->post('/admin/pemira', [])->assertStatus(403);
 
-        // MOD-02 Pengaturan Kontak & Situs: Super Admin, BPH, Bendahara
+        // Akun Pengurus & Pengaturan: Super Admin, BPH, Bendahara = E; Panitia Pemira, MPH = L (GET 200, POST 403)
         $this->withSession(['pengurus_id' => $bph->id])->get('/admin/pengaturan-kontak')->assertStatus(200);
         $this->withSession(['pengurus_id' => $bendahara->id])->get('/admin/pengaturan-kontak')->assertStatus(200);
-        $this->withSession(['pengurus_id' => $pemira->id])->get('/admin/pengaturan-kontak')->assertStatus(403);
-        $this->withSession(['pengurus_id' => $mph->id])->get('/admin/pengaturan-kontak')->assertStatus(403);
+        $this->withSession(['pengurus_id' => $pemira->id])->get('/admin/pengaturan-kontak')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $mph->id])->get('/admin/pengaturan-kontak')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $pemira->id])->post('/admin/pengaturan-kontak', [])->assertStatus(403);
+        $this->withSession(['pengurus_id' => $mph->id])->post('/admin/pengaturan-kontak', [])->assertStatus(403);
+
+        // Hasil Rapat: Super Admin & BPH = E; Bendahara, MPH, Pemira = L (GET 200, POST 403)
+        $this->withSession(['pengurus_id' => $bph->id])->get('/admin/hasil-rapat')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $bendahara->id])->get('/admin/hasil-rapat')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $bendahara->id])->post('/admin/hasil-rapat', [])->assertStatus(403);
+        $this->withSession(['pengurus_id' => $mph->id])->post('/admin/hasil-rapat', [])->assertStatus(403);
+
+        // Akademik: Kadiv Pendidikan = E; Kadiv Humas = L (GET 200, POST 403)
+        $kadivPendidikan = AkunPengurus::where('username', 'kadiv_pendidikan')->firstOrFail();
+        $kadivHumas = AkunPengurus::where('username', 'kadiv_humas')->firstOrFail();
+        $this->withSession(['pengurus_id' => $kadivHumas->id])->get('/admin/akademik')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $kadivHumas->id])->post('/admin/akademik/kalender', [])->assertStatus(403);
+        $this->assertTrue($kadivPendidikan->bolehKelola('akademik'));
+        $this->assertFalse($kadivHumas->bolehKelola('akademik'));
+
+        // Verifikasi Bayar: Super Admin & Bendahara = E; BPH = L (GET 200, POST 403)
+        $this->withSession(['pengurus_id' => $bph->id])->get('/admin/verifikasi-bayar')->assertStatus(200);
+        $this->withSession(['pengurus_id' => $bph->id])->post('/admin/verifikasi-bayar/1', [])->assertStatus(403);
+
+        // Dashboard & Log Aktivitas: Mode Lihat (L) untuk semua peran termasuk Super Admin
+        $this->assertFalse($superAdmin->bolehKelola('dashboard'));
+        $this->assertFalse($superAdmin->bolehKelola('log_aktivitas'));
 
         // Prestasi link_bukti tampil di publik setelah disetujui BPH
         $pr = Prestasi::where('status', 'Disetujui')->orderByDesc('tanggal')->firstOrFail();
@@ -412,11 +442,16 @@ class HimastiSrsTest extends TestCase
         $this->assertStringContainsString('Anonim (Identitas Disembunyikan)', $aspJson);
 
         // Portal Anggota Aktif semua halaman 200
+        $this->flushSession();
         $anggotaAktif = Anggota::where('nim', '11S24031')->firstOrFail();
         $this->post('/login/anggota', ['sdi_identifier' => $anggotaAktif->nim, 'password' => 'himasti123'])
             ->assertRedirect('/portal/dashboard');
         foreach (['/portal/dashboard', '/portal/profil', '/portal/event-saya', '/portal/aspirasi', '/portal/oprec', '/portal/akademik', '/portal/prestasi'] as $u) {
             $this->get($u)->assertStatus(200);
+        }
+        // Tabel 2 Anggota tidak boleh mengakses modul admin (Keuangan Admin, Pengaturan, Hasil Rapat, Dashboard/Log Admin)
+        foreach (['/admin/dashboard', '/admin/keuangan', '/admin/hasil-rapat', '/admin/log-aktivitas', '/admin/akun-pengurus'] as $admUrl) {
+            $this->get($admUrl)->assertRedirect('/login?tab=pengurus');
         }
 
         // Lockout 5x gagal login pengurus
