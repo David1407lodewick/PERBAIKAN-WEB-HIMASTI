@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebElementEntity>
+   <description></description>
+   <name>button_Layanan</name>
+   <tag></tag>
+   <elementGuidId>1bfd3580-67de-407f-80ff-1c824c5d924b</elementGuidId>
+   <selectorCollection>
+      <entry>
+         <key>XPATH</key>
+         <value>//*[(name() = 'li') and (position() = 5)]//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' nav-drop-btn ')]</value>
+      </entry>
+      <entry>
+         <key>CSS</key>
+         <value>li:nth-child(5) .nav-drop-btn</value>
+      </entry>
+   </selectorCollection>
+   <selectorMethod>XPATH</selectorMethod>
+   <smartLocatorCollection>
+      <entry>
+         <key>SMART_LOCATOR</key>
+         <value>internal:role=button[name=&quot;Layanan&quot;i]</value>
+      </entry>
+   </smartLocatorCollection>
+   <smartLocatorEnabled>false</smartLocatorEnabled>
+   <useRalativeImagePath>true</useRalativeImagePath>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>tag</name>
+      <type>Main</type>
+      <value>button</value>
+      <webElementGuid>1ad50097-0cdd-4c55-ba88-24404431b40f</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>type</name>
+      <type>Main</type>
+      <value>button</value>
+      <webElementGuid>2e57dcae-f1e8-4dd7-b743-5cad21ad6cdf</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>class</name>
+      <type>Main</type>
+      <value>nav-drop-btn </value>
+      <webElementGuid>6e216b85-9cdd-49ca-abce-3a2b775490e1</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>aria-expanded</name>
+      <type>Main</type>
+      <value>false</value>
+      <webElementGuid>0fdda537-2b2f-481b-b8d9-e88e3203c738</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>text</name>
+      <type>Main</type>
+      <value>Layanan</value>
+      <webElementGuid>35680a0a-fef4-4d03-b431-b3c19f5962ba</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>parent</name>
+      <type>Main</type>
+      <value>md5.v1-6e8ad38789ecdd449706f299ff0a93e7</value>
+      <webElementGuid>223fe04e-5029-4e05-baec-06b6700ded43</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath</name>
+      <type>Main</type>
+      <value>//*[(name() = 'li') and (position() = 5)]//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' nav-drop-btn ')]</value>
+      <webElementGuid>44ddb685-9443-46e6-8f14-2983793da7ed</webElementGuid>
+   </webElementProperties>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:attributes</name>
+      <type>Main</type>
+      <value>//*[(name() = 'li') and (position() = 5)]//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' nav-drop-btn ')]</value>
+      <webElementGuid>bbf3bc2e-1ebf-434f-b081-ef0946b66f47</webElementGuid>
+   </webElementXpaths>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:customAttributes</name>
+      <type>Main</type>
+      <value>//button[@type = 'button' and (text() = 'Layanan' or . = 'Layanan')]</value>
+      <webElementGuid>eea18c53-0570-41d6-a199-e6286e939bdf</webElementGuid>
+   </webElementXpaths>
+</WebElementEntity>

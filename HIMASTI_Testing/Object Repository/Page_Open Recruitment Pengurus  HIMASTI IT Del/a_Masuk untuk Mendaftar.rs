@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebElementEntity>
+   <description></description>
+   <name>a_Masuk untuk Mendaftar</name>
+   <tag></tag>
+   <elementGuidId>c683ebe8-6e2b-4cdd-89a5-40ba84ab249e</elementGuidId>
+   <selectorCollection>
+      <entry>
+         <key>XPATH</key>
+         <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-evd-cta ')]</value>
+      </entry>
+      <entry>
+         <key>CSS</key>
+         <value>.figma-evd-cta</value>
+      </entry>
+   </selectorCollection>
+   <selectorMethod>XPATH</selectorMethod>
+   <smartLocatorCollection>
+      <entry>
+         <key>SMART_LOCATOR</key>
+         <value>internal:role=link[name=&quot;Masuk untuk Mendaftar&quot;i]</value>
+      </entry>
+   </smartLocatorCollection>
+   <smartLocatorEnabled>false</smartLocatorEnabled>
+   <useRalativeImagePath>true</useRalativeImagePath>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>tag</name>
+      <type>Main</type>
+      <value>a</value>
+      <webElementGuid>afb27972-64be-470d-af8c-973b400de2c6</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>class</name>
+      <type>Main</type>
+      <value>figma-evd-cta</value>
+      <webElementGuid>734c8938-bb2e-4816-86aa-3e8bed27d00c</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>href</name>
+      <type>Main</type>
+      <value>/login?tab=anggota</value>
+      <webElementGuid>95878467-9c8e-4cf0-aaa6-c606ed699a01</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>text</name>
+      <type>Main</type>
+      <value>Masuk untuk Mendaftar</value>
+      <webElementGuid>7678561d-05c1-4587-a283-c9c72af796c2</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>parent</name>
+      <type>Main</type>
+      <value>md5.v1-92c6d3c87d387dfe2296df2257f399d7</value>
+      <webElementGuid>da7a4a07-1ea6-4656-877e-a38d252c6b00</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath</name>
+      <type>Main</type>
+      <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-evd-cta ')]</value>
+      <webElementGuid>cf586072-d181-4823-932d-8e2d0c747d10</webElementGuid>
+   </webElementProperties>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:attributes</name>
+      <type>Main</type>
+      <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-evd-cta ')]</value>
+      <webElementGuid>1235f265-b11c-4361-9253-9d99a0b73525</webElementGuid>
+   </webElementXpaths>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:customAttributes</name>
+      <type>Main</type>
+      <value>//a[@href = '/login?tab=anggota' and (text() = 'Masuk untuk Mendaftar' or . = 'Masuk untuk Mendaftar')]</value>
+      <webElementGuid>4c4629f6-5043-4c86-83e9-06ed21a2aae7</webElementGuid>
+   </webElementXpaths>
+</WebElementEntity>

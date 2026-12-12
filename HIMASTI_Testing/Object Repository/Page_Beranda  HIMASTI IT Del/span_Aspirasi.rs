@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebElementEntity>
+   <description></description>
+   <name>span_Aspirasi</name>
+   <tag></tag>
+   <elementGuidId>7b4090f5-536a-4e43-a89f-fbd9fba4220e</elementGuidId>
+   <selectorCollection>
+      <entry>
+         <key>XPATH</key>
+         <value>//*[(@href = '/aspirasi') and (@role = 'menuitem')]//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' nav-drop-title ')]</value>
+      </entry>
+      <entry>
+         <key>CSS</key>
+         <value>[href=&quot;\/aspirasi&quot;][role=&quot;menuitem&quot;] .nav-drop-title</value>
+      </entry>
+   </selectorCollection>
+   <selectorMethod>XPATH</selectorMethod>
+   <smartLocatorCollection>
+      <entry>
+         <key>SMART_LOCATOR</key>
+         <value>internal:role=menuitem[name=&quot;Aspirasi Kotak aspirasi mahasiswa&quot;i]</value>
+      </entry>
+   </smartLocatorCollection>
+   <smartLocatorEnabled>false</smartLocatorEnabled>
+   <useRalativeImagePath>true</useRalativeImagePath>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>tag</name>
+      <type>Main</type>
+      <value>span</value>
+      <webElementGuid>61af3880-803a-4c11-8863-16a13e695932</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>class</name>
+      <type>Main</type>
+      <value>nav-drop-title</value>
+      <webElementGuid>b38743c1-3dda-4961-8522-9b53036b530d</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>text</name>
+      <type>Main</type>
+      <value>Aspirasi</value>
+      <webElementGuid>90d370c6-9eeb-4679-a563-48539a8d1581</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>parent</name>
+      <type>Main</type>
+      <value>md5.v1-4f114338ca11e02e26af8b8e7afdb83f</value>
+      <webElementGuid>a0509deb-c695-4339-9da6-74e544fd38fb</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath</name>
+      <type>Main</type>
+      <value>//*[(@href = '/aspirasi') and (@role = 'menuitem')]//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' nav-drop-title ')]</value>
+      <webElementGuid>315cd1fd-8dd7-4234-a481-e31eb9b1b77c</webElementGuid>
+   </webElementProperties>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:attributes</name>
+      <type>Main</type>
+      <value>//*[(@href = '/aspirasi') and (@role = 'menuitem')]//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' nav-drop-title ')]</value>
+      <webElementGuid>4f336e3d-0252-48a6-80ac-5229d6aadee3</webElementGuid>
+   </webElementXpaths>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:customAttributes</name>
+      <type>Main</type>
+      <value>//span[(text() = 'Aspirasi' or . = 'Aspirasi')]</value>
+      <webElementGuid>2f5f4b16-846e-44cf-9ffb-7bec776c67fa</webElementGuid>
+   </webElementXpaths>
+</WebElementEntity>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebElementEntity>
+   <description></description>
+   <name>a_Masuk sebagai Anggota</name>
+   <tag></tag>
+   <elementGuidId>46cf55a0-9056-4680-a8d1-4c7f834def48</elementGuidId>
+   <selectorCollection>
+      <entry>
+         <key>XPATH</key>
+         <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-evd-pill-btn ')]</value>
+      </entry>
+      <entry>
+         <key>CSS</key>
+         <value>.figma-evd-pill-btn</value>
+      </entry>
+   </selectorCollection>
+   <selectorMethod>XPATH</selectorMethod>
+   <smartLocatorCollection>
+      <entry>
+         <key>SMART_LOCATOR</key>
+         <value>internal:role=link[name=&quot;Masuk sebagai Anggota&quot;i]</value>
+      </entry>
+   </smartLocatorCollection>
+   <smartLocatorEnabled>false</smartLocatorEnabled>
+   <useRalativeImagePath>true</useRalativeImagePath>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>tag</name>
+      <type>Main</type>
+      <value>a</value>
+      <webElementGuid>a553c4b4-c845-439c-a5de-d047d7b8532c</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>class</name>
+      <type>Main</type>
+      <value>figma-evd-pill-btn</value>
+      <webElementGuid>f2e8d9e1-78c6-40d8-a51e-9164eb21d439</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>href</name>
+      <type>Main</type>
+      <value>/login?tab=anggota</value>
+      <webElementGuid>099f73e5-f40b-4778-a373-ffe995c61d43</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>text</name>
+      <type>Main</type>
+      <value>Masuk sebagai Anggota</value>
+      <webElementGuid>324a2816-8992-478c-8e4a-b9fb0b7daebc</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>parent</name>
+      <type>Main</type>
+      <value>md5.v1-12860f8b8276008c0ccdb2159c278878</value>
+      <webElementGuid>1ccd78fd-c7b2-4d79-876b-6781459b8ac6</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath</name>
+      <type>Main</type>
+      <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-evd-pill-btn ')]</value>
+      <webElementGuid>76258c08-55af-4ac8-a4f2-e6b26157e970</webElementGuid>
+   </webElementProperties>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:attributes</name>
+      <type>Main</type>
+      <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-evd-pill-btn ')]</value>
+      <webElementGuid>006bf886-3671-480e-84c2-12bddf4b5b40</webElementGuid>
+   </webElementXpaths>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:customAttributes</name>
+      <type>Main</type>
+      <value>//a[@href = '/login?tab=anggota' and (text() = 'Masuk sebagai Anggota' or . = 'Masuk sebagai Anggota')]</value>
+      <webElementGuid>59182709-1785-4b57-a2f9-ce946d35d6aa</webElementGuid>
+   </webElementXpaths>
+</WebElementEntity>
