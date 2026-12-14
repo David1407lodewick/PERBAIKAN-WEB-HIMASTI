@@ -103,35 +103,40 @@ class AnggotaSyncService
             $lastMahasiswaError = $e;
         }
 
-        // 2. Ambil daftar Alumni (jika diminta) dan saring khusus Informatika
+        // 2. Ambil daftar Alumni (jika diminta) per prefix angkatan (mis. ifs14..ifs26)
+        // agar tidak terpotong batas `limit` ketika bercampur dengan alumni prodi lain di GET /users.
         if ($includeAlumni) {
             try {
-                $alumniFilters = [
-                    'alias' => 'Alumni',
-                    'limit' => 1000,
-                ];
-                if ($search !== null) {
-                    $alumniFilters['search'] = $search;
-                }
+                $alumniSearches = $this->buildAlumniSearchQueries($angkatanFilter, $search);
 
-                $alumniUsers = $this->usersClient->listUsers($alumniFilters, $token);
-                $alumniOk = true;
-                $fetchedTotal += count($alumniUsers);
-
-                foreach ($alumniUsers as $user) {
-                    if (! is_array($user)) {
-                        continue;
+                foreach ($alumniSearches as $searchTerm) {
+                    $alumniFilters = [
+                        'alias' => 'Alumni',
+                        'limit' => 200,
+                    ];
+                    if ($searchTerm !== '') {
+                        $alumniFilters['search'] = $searchTerm;
                     }
-                    if ($angkatanFilter !== null) {
-                        $yr = $this->resolveAngkatan([], [], $user, $this->extractNim($user));
-                        if ((string) $yr !== $angkatanFilter) {
+
+                    $alumniUsers = $this->usersClient->listUsers($alumniFilters, $token);
+                    $alumniOk = true;
+                    $fetchedTotal += count($alumniUsers);
+
+                    foreach ($alumniUsers as $user) {
+                        if (! is_array($user)) {
                             continue;
                         }
+                        if ($angkatanFilter !== null) {
+                            $yr = $this->resolveAngkatan([], [], $user, $this->extractNim($user));
+                            if ((string) $yr !== $angkatanFilter) {
+                                continue;
+                            }
+                        }
+                        $this->collectRecord($user, Anggota::STATUS_ALUMNI, $recordsByNim, $skippedNonInformatika, $skippedInvalid);
                     }
-                    $this->collectRecord($user, Anggota::STATUS_ALUMNI, $recordsByNim, $skippedNonInformatika, $skippedInvalid);
                 }
             } catch (ServiceUsersException $e) {
-                if (! $mahasiswaOk) {
+                if (! $mahasiswaOk || $e->getCode() === 401) {
                     throw $lastMahasiswaError ?? $e;
                 }
                 $warnings[] = 'Daftar Alumni tidak dapat diambil (' . $e->getMessage() . '). Sinkronisasi mahasiswa tetap dijalankan.';
@@ -489,5 +494,45 @@ class AnggotaSyncService
         }
 
         return null;
+    }
+
+    /**
+     * Bangun daftar kata kunci pencarian Alumni per prefix angkatan (mis. ifs14, ifs15, ...)
+     * agar setiap query `GET /users?alias=Alumni&search=...` hanya mengembalikan alumni Informatika
+     * satu angkatan (~40-65 orang) dan tidak terpotong batas `limit`.
+     *
+     * @return array<int, string>
+     */
+    private function buildAlumniSearchQueries(?string $angkatanFilter, ?string $search): array
+    {
+        if ($search !== null) {
+            return [$search];
+        }
+
+        $prefixes = (array) config('services.oidc.informatika_username_prefixes', ['ifs']);
+        $cleanPrefixes = array_values(array_filter(array_map(
+            fn ($p) => strtolower(trim((string) $p)),
+            $prefixes
+        ), fn ($p) => $p !== ''));
+
+        if ($cleanPrefixes === []) {
+            $cleanPrefixes = ['ifs'];
+        }
+
+        if ($angkatanFilter !== null && preg_match('/^(?:19|20)?([0-9]{2})$/', $angkatanFilter, $m)) {
+            $yy = $m[1];
+            return array_map(fn ($p) => $p . $yy, $cleanPrefixes);
+        }
+
+        $queries = [];
+        $currentYear = max(2026, (int) date('Y'));
+        for ($yr = 2014; $yr <= $currentYear; $yr++) {
+            $yy = substr((string) $yr, -2);
+            foreach ($cleanPrefixes as $prefix) {
+                $queries[] = $prefix . $yy;
+            }
+        }
+
+        return $queries;
     }
 }

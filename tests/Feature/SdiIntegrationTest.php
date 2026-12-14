@@ -719,6 +719,76 @@ class SdiIntegrationTest extends TestCase
         ]);
     }
 
+    public function test_sinkronisasi_alumni_menarik_per_angkatan_agar_tidak_terpotong_limit(): void
+    {
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake(function (HttpClientRequest $request) {
+            $url = $request->url();
+            if (str_contains($url, '/users/mahasiswa')) {
+                return Http::response([
+                    'status' => 'success',
+                    'message' => 'OK',
+                    'data' => ['users' => [], 'pagination' => ['totalPages' => 1]],
+                ], 200);
+            }
+
+            if (str_contains($url, '/users')) {
+                parse_str((string) parse_url($url, PHP_URL_QUERY), $q);
+                $search = (string) ($q['search'] ?? '');
+                if ($search === 'ifs14') {
+                    return Http::response([
+                        'status' => 'success',
+                        'message' => 'OK',
+                        'data' => [
+                            'users' => [[
+                                'id' => 'a-14',
+                                'name' => 'Alumni 2014',
+                                'username' => 'ifs14002',
+                                'email' => 'ifs14002@students.del.ac.id',
+                                'alias' => 'Alumni',
+                                'nim' => '11S14002',
+                            ]],
+                        ],
+                    ], 200);
+                }
+                if ($search === 'ifs22') {
+                    return Http::response([
+                        'status' => 'success',
+                        'message' => 'OK',
+                        'data' => [
+                            'users' => [[
+                                'id' => 'a-22',
+                                'name' => 'Alumni 2022',
+                                'username' => 'ifs22001',
+                                'email' => 'ifs22001@students.del.ac.id',
+                                'alias' => 'Alumni',
+                                'nim' => '11S22001',
+                            ]],
+                        ],
+                    ], 200);
+                }
+
+                return Http::response([
+                    'status' => 'success',
+                    'message' => 'OK',
+                    'data' => ['users' => []],
+                ], 200);
+            }
+
+            return Http::response([], 404);
+        });
+
+        $syncService = app(AnggotaSyncService::class);
+        $result = $syncService->syncFromServiceUsers('bearer-test', ['include_alumni' => true]);
+
+        $this->assertSame(2, $result['filtered_informatika']);
+        $this->assertDatabaseHas('anggota', ['nim' => '11S14002', 'status' => Anggota::STATUS_ALUMNI, 'angkatan' => 2014]);
+        $this->assertDatabaseHas('anggota', ['nim' => '11S22001', 'status' => Anggota::STATUS_ALUMNI, 'angkatan' => 2022]);
+
+        Http::assertSent(fn (HttpClientRequest $r) => str_contains($r->url(), 'search=ifs14'));
+        Http::assertSent(fn (HttpClientRequest $r) => str_contains($r->url(), 'search=ifs22'));
+    }
+
     private function fakeOidcHttp(string $idToken, array $serviceUserMe): void
     {
         Http::swap(new \Illuminate\Http\Client\Factory());
