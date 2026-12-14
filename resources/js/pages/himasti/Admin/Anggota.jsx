@@ -9,6 +9,7 @@ export default function Anggota({
     statusOptions = ["Aktif", "Tidak Aktif", "Alumni"],
     ringkasan = {},
     filters = {},
+    sdiSync = {},
 }) {
     const { currentPengurus } = usePage().props;
     const canEdit = (currentPengurus?.editable_modules || []).includes("anggota");
@@ -18,6 +19,11 @@ export default function Anggota({
     const [selectedIds, setSelectedIds] = useState([]);
     const [bulkStatus, setBulkStatus] = useState("Alumni");
     const [editing, setEditing] = useState(null);
+
+    const syncForm = useForm({
+        angkatan: "",
+        include_alumni: true,
+    });
 
     const addForm = useForm({
         nim: "",
@@ -84,6 +90,21 @@ export default function Anggota({
         });
     };
 
+    const submitSync = (e) => {
+        e.preventDefault();
+        syncForm.post("/admin/anggota/sync-sdi");
+    };
+
+    const connectSdiHref = () => {
+        const params = new URLSearchParams();
+        if (String(syncForm.data.angkatan || "").trim() !== "") {
+            params.set("angkatan", String(syncForm.data.angkatan).trim());
+        }
+        params.set("include_alumni", syncForm.data.include_alumni ? "1" : "0");
+        const qs = params.toString();
+        return `/admin/anggota/connect-sdi${qs ? `?${qs}` : ""}`;
+    };
+
     return (
         <AdminLayout title="Data & Status Anggota" pageTitle="Kelola Data & Status Anggota HIMASTI">
             <div className="stack" style={{ gap: "24px" }}>
@@ -105,6 +126,66 @@ export default function Anggota({
                         <span className="kpi-value" style={{ color: "#2F5B96" }}>{ringkasan.Alumni ?? 0}</span>
                     </div>
                 </div>
+
+                {canEdit && (sdiSync.oidcEnabled || sdiSync.hasToken) && (
+                    <form onSubmit={submitSync} className="card stack">
+                        <div className="row-between" style={{ gap: "12px", flexWrap: "wrap" }}>
+                            <div>
+                                <h2>Sinkronisasi Anggota HIMASTI dari SDI / CIS</h2>
+                                <p className="muted text-sm" style={{ marginTop: "4px" }}>
+                                    Menarik data Mahasiswa &amp; Alumni khusus S1 Informatika (NIM <code>11S...</code> / username{" "}
+                                    <code>ifs...</code>). Status <strong>Aktif</strong> &amp; <strong>Alumni</strong> dipetakan otomatis,
+                                    sedangkan status <strong>Tidak Aktif</strong> dan kelas lokal tetap dipertahankan.
+                                </p>
+                            </div>
+                            <span className={`badge ${sdiSync.hasToken ? "badge-success" : "badge-warning"}`}>
+                                {sdiSync.hasToken ? "Token SDI Tersedia" : "Belum Terhubung ke SDI"}
+                            </span>
+                        </div>
+
+                        <div className="grid-3" style={{ alignItems: "end" }}>
+                            <div className="field">
+                                <label>Filter Angkatan (opsional)</label>
+                                <input
+                                    type="number"
+                                    min="2010"
+                                    max="2035"
+                                    placeholder="Kosongkan untuk semua angkatan"
+                                    value={syncForm.data.angkatan}
+                                    onChange={(e) => syncForm.setData("angkatan", e.target.value)}
+                                />
+                            </div>
+                            <div className="field">
+                                <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", paddingBottom: "8px" }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(syncForm.data.include_alumni)}
+                                        onChange={(e) => syncForm.setData("include_alumni", e.target.checked)}
+                                    />
+                                    <span>Sertakan data Alumni S1 Informatika</span>
+                                </label>
+                            </div>
+                            <div className="row" style={{ gap: "8px", flexWrap: "wrap" }}>
+                                {sdiSync.hasToken ? (
+                                    <>
+                                        <button type="submit" className="btn btn-primary btn-sm" disabled={syncForm.processing}>
+                                            {syncForm.processing ? "Menyinkronkan..." : "Sinkronkan dari SDI Sekarang"}
+                                        </button>
+                                        {sdiSync.oidcEnabled && (
+                                            <a href={connectSdiHref()} className="btn btn-outline btn-sm" style={{ textDecoration: "none" }}>
+                                                Hubungkan Ulang Akun SDI
+                                            </a>
+                                        )}
+                                    </>
+                                ) : (
+                                    <a href={connectSdiHref()} className="btn btn-primary btn-sm" style={{ textDecoration: "none" }}>
+                                        Hubungkan Akun SDI &amp; Sinkronkan
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </form>
+                )}
 
                 {canEdit && editing && (
                     <form onSubmit={submitEdit} className="card stack" style={{ borderColor: "var(--primary)", background: "var(--accent-soft)" }}>

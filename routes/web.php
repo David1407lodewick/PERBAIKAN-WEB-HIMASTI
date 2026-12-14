@@ -130,9 +130,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/banner/{banner}', [AdminPanelController::class, 'deleteBanner'])->name('banner.delete');
     });
 
-    // Data & Status Anggota (Aktif, Tidak Aktif, Alumni + Bulk Update)
+    // Data & Status Anggota (Aktif, Tidak Aktif, Alumni + Bulk Update + Sync SDI)
     Route::middleware('pengurus.access:anggota')->group(function () {
         Route::get('/anggota', [AdminPanelController::class, 'anggota'])->name('anggota');
+        Route::get('/anggota/connect-sdi', [AdminPanelController::class, 'connectSdiAnggota'])->name('anggota.connect_sdi');
+        Route::post('/anggota/sync-sdi', [AdminPanelController::class, 'syncAnggotaSdi'])->name('anggota.sync_sdi');
         Route::post('/anggota', [AdminPanelController::class, 'storeAnggota'])->name('anggota.store');
         Route::post('/anggota/bulk-status', [AdminPanelController::class, 'bulkStatusAnggota'])->name('anggota.bulk_status');
         Route::post('/anggota/{anggota}', [AdminPanelController::class, 'updateAnggota'])->name('anggota.update');

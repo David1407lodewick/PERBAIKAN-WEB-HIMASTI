@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Himasti;
 use App\Http\Controllers\Controller;
 use App\Models\AkunPengurus;
 use App\Models\Anggota;
+use App\Services\Sdi\AnggotaSyncService;
 use App\Services\Sdi\OidcService;
 use App\Services\Sdi\ServiceUsersClient;
+use App\Services\Sdi\ServiceUsersException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
@@ -18,6 +20,7 @@ class AuthController extends Controller
     public function __construct(
         private OidcService $oidcService,
         private ServiceUsersClient $usersClient,
+        private AnggotaSyncService $anggotaSyncService,
     ) {}
 
     private const SDI_DIRECTORY = [
@@ -76,17 +79,20 @@ class AuthController extends Controller
 
     public function callbackOpenId(Request $request)
     {
-        $error = trim((string) $request->query('error', ''));
-        if ($error !== '') {
-            $request->session()->forget('oidc_auth');
-            $desc = trim((string) $request->query('error_description', ''));
-            return redirect()->route('login', ['tab' => 'anggota'])
-                ->with('error', 'Login SDI IT Del dibatalkan atau gagal: ' . ($desc !== '' ? $desc : $error));
-        }
-
         // Ambil & langsung hapus state/nonce/code_verifier dari session (sekali pakai)
         $oidcSession = $request->session()->pull('oidc_auth');
         $request->session()->save();
+
+        $intent = is_array($oidcSession) ? (string) ($oidcSession['intent'] ?? 'login') : 'login';
+        $errorRedirectRoute = $intent === 'admin_sync' ? 'admin.anggota' : 'login';
+        $errorRedirectParams = $intent === 'admin_sync' ? [] : ['tab' => 'anggota'];
+
+        $error = trim((string) $request->query('error', ''));
+        if ($error !== '') {
+            $desc = trim((string) $request->query('error_description', ''));
+            return redirect()->route($errorRedirectRoute, $errorRedirectParams)
+                ->with('error', 'Login SDI IT Del dibatalkan atau gagal: ' . ($desc !== '' ? $desc : $error));
+        }
 
         $queryState = (string) $request->query('state', '');
         $code = trim((string) $request->query('code', ''));
@@ -101,12 +107,12 @@ class AuthController extends Controller
             || ! hash_equals((string) $oidcSession['state'], $queryState)
             || (time() - (int) ($oidcSession['created_at'] ?? 0)) > 900
         ) {
-            return redirect()->route('login', ['tab' => 'anggota'])
+            return redirect()->route($errorRedirectRoute, $errorRedirectParams)
                 ->with('error', 'Sesi autentikasi SDI tidak valid atau sudah kedaluwarsa. Silakan ulangi proses masuk.');
         }
 
         if ($code === '') {
-            return redirect()->route('login', ['tab' => 'anggota'])
+            return redirect()->route($errorRedirectRoute, $errorRedirectParams)
                 ->with('error', 'Kode otorisasi OIDC tidak ditemukan pada respons callback SDI.');
         }
 
@@ -123,6 +129,11 @@ class AuthController extends Controller
             );
 
             $accessToken = trim((string) ($tokens['access_token'] ?? ''));
+
+            if ($intent === 'admin_sync') {
+                return $this->handleAdminSyncCallback($request, $oidcSession, $accessToken);
+            }
+
             $userInfo = $accessToken !== '' ? $this->oidcService->fetchUserInfo($accessToken) : [];
 
             $serviceUser = [];
@@ -189,7 +200,7 @@ class AuthController extends Controller
                 $nim = strtoupper($username);
             }
 
-            [$eligible, $rejectReason] = $this->checkInformatikaEligibility(
+            [$eligible, $rejectReason] = $this->anggotaSyncService->checkInformatikaEligibility(
                 $idClaims,
                 $userInfo,
                 $serviceUser,
@@ -220,7 +231,7 @@ class AuthController extends Controller
                 $email = strtolower($username !== '' ? $username : $nim) . '@students.del.ac.id';
             }
 
-            $angkatan = $this->resolveAngkatan($idClaims, $userInfo, $serviceUser, $nim);
+            $angkatan = $this->anggotaSyncService->resolveAngkatan($idClaims, $userInfo, $serviceUser, $nim);
             $sdiPhoto = trim((string) (
                 $serviceUser['photo']
                 ?? $userInfo['picture']
@@ -249,7 +260,7 @@ class AuthController extends Controller
                     'terakhir_login' => Carbon::now(),
                 ];
 
-                if ($this->shouldSyncExternalPhoto($anggota->foto, $sdiPhoto)) {
+                if ($this->anggotaSyncService->shouldSyncExternalPhoto($anggota->foto, $sdiPhoto)) {
                     $updates['foto'] = $sdiPhoto;
                 }
 
@@ -265,7 +276,7 @@ class AuthController extends Controller
                     'terakhir_login' => Carbon::now(),
                 ];
 
-                if ($this->shouldSyncExternalPhoto(null, $sdiPhoto)) {
+                if ($this->anggotaSyncService->shouldSyncExternalPhoto(null, $sdiPhoto)) {
                     $createData['foto'] = $sdiPhoto;
                 }
 
@@ -535,104 +546,54 @@ class AuthController extends Controller
     }
 
     /**
-     * Validasi kelayakan akses Portal Anggota (Mahasiswa S1 Informatika IT Del).
+     * Tangani callback OIDC khusus untuk menghubungkan sesi SDI admin & menyinkronkan data anggota,
+     * tanpa mengubah sesi login pengurus yang sedang aktif.
      *
-     * @return array{0: bool, 1: string}
+     * @param array<string, mixed> $oidcSession
      */
-    private function checkInformatikaEligibility(
-        array $idClaims,
-        array $userInfo,
-        array $serviceUser,
-        string $nim,
-        string $username,
-        ?string $alias
-    ): array {
-        // Jika alias dari Service Users / klaim tersedia, pastikan berstatus Mahasiswa
-        if ($alias !== null && $alias !== '' && strcasecmp($alias, 'Mahasiswa') !== 0) {
-            return [false, "Akses ditolak: Portal Anggota HIMASTI hanya untuk Mahasiswa Informatika IT Del (status SDI terdeteksi: {$alias})."];
-        }
-
-        // 1. Cek klaim eksplisit prodi terlebih dahulu
-        $sources = [$serviceUser, $userInfo, $idClaims];
-        $prodiKeys = ['program_studi', 'prodi', 'major', 'department', 'study_program', 'jurusan'];
-        foreach ($sources as $src) {
-            foreach ($prodiKeys as $key) {
-                $val = $src[$key] ?? null;
-                if (is_string($val) && trim($val) !== '') {
-                    if (stripos($val, 'informatika') !== false) {
-                        return [true, ''];
-                    }
-                    return [false, 'Akses ditolak: Portal Anggota HIMASTI hanya dapat diakses oleh mahasiswa Program Studi Informatika IT Del. Prodi terdeteksi: ' . trim($val) . '.'];
-                }
-            }
-        }
-
-        // Cek groups jika menyertakan informasi prodi Informatika
-        foreach ($sources as $src) {
-            $groups = $src['groups'] ?? null;
-            if (is_array($groups)) {
-                foreach ($groups as $grp) {
-                    $g = is_string($grp) ? strtolower(trim($grp)) : '';
-                    if ($g !== '' && str_contains($g, 'informatika')) {
-                        return [true, ''];
-                    }
-                }
-            }
-        }
-
-        // 2. Fallback pola resmi S1 Informatika IT Del: prefix NIM (11S) atau prefix username (ifs)
-        $nimPrefixes = (array) config('services.oidc.informatika_nim_prefixes', ['11S']);
-        foreach ($nimPrefixes as $prefix) {
-            $p = strtoupper(trim((string) $prefix));
-            if ($p !== '' && $nim !== '' && str_starts_with($nim, $p)) {
-                return [true, ''];
-            }
-        }
-
-        $usernameLower = strtolower($username);
-        $userPrefixes = (array) config('services.oidc.informatika_username_prefixes', ['ifs']);
-        foreach ($userPrefixes as $prefix) {
-            $p = strtolower(trim((string) $prefix));
-            if ($p !== '' && $usernameLower !== '' && str_starts_with($usernameLower, $p)) {
-                return [true, ''];
-            }
-        }
-
-        return [false, 'Akses ditolak: Portal Anggota HIMASTI hanya dapat diakses oleh mahasiswa Program Studi S1 Informatika IT Del.'];
-    }
-
-    private function resolveAngkatan(array $idClaims, array $userInfo, array $serviceUser, string $nim): int
+    private function handleAdminSyncCallback(Request $request, array $oidcSession, string $accessToken)
     {
-        foreach ([$serviceUser, $userInfo, $idClaims] as $src) {
-            $raw = $src['angkatan'] ?? null;
-            if (is_numeric($raw)) {
-                $yr = (int) $raw;
-                if ($yr >= 2000 && $yr <= 2099) {
-                    return $yr;
-                }
+        $sessionPengurusId = (int) $request->session()->get('pengurus_id', 0);
+        $expectedPengurusId = (int) ($oidcSession['pengurus_id'] ?? 0);
+
+        $akun = $sessionPengurusId > 0 ? AkunPengurus::find($sessionPengurusId) : null;
+        if (! $akun || $sessionPengurusId !== $expectedPengurusId || $akun->status !== 'Aktif' || ! $akun->bolehKelola('anggota')) {
+            return redirect()->route('login', ['tab' => 'pengurus'])
+                ->with('error', 'Sesi pengurus tidak valid atau tidak memiliki izin mengelola Data Anggota.');
+        }
+
+        if ($accessToken === '') {
+            return redirect()->route('admin.anggota')
+                ->with('error', 'Server SDI tidak mengembalikan access_token yang dapat digunakan untuk sinkronisasi.');
+        }
+
+        $request->session()->put('oidc_access_token', $accessToken);
+        $request->session()->save();
+
+        try {
+            $result = $this->anggotaSyncService->syncFromServiceUsers($accessToken, [
+                'angkatan' => $oidcSession['angkatan'] ?? null,
+                'include_alumni' => (bool) ($oidcSession['include_alumni'] ?? true),
+            ]);
+
+            $akun->catatLog(
+                'Data Anggota',
+                'Sinkronisasi Anggota dari SDI',
+                "Berhasil menyinkronkan {$result['filtered_informatika']} data S1 Informatika ({$result['created']} baru, {$result['updated']} diperbarui)."
+            );
+
+            $msg = "Akun SDI terhubung & sinkronisasi selesai: {$result['filtered_informatika']} anggota S1 Informatika diproses ({$result['created']} baru, {$result['updated']} diperbarui).";
+            if (! empty($result['warnings'])) {
+                $msg .= ' Catatan: ' . implode(' ', $result['warnings']);
             }
+
+            return redirect()->route('admin.anggota')->with('success', $msg);
+        } catch (ServiceUsersException $e) {
+            if ($e->getCode() === 401) {
+                $request->session()->forget('oidc_access_token');
+            }
+            return redirect()->route('admin.anggota')
+                ->with('error', 'Akun SDI terhubung, namun penarikan data Service Users gagal: ' . $e->getMessage());
         }
-
-        // Contoh format NIM IT Del: 11S23005 -> 2023
-        if (preg_match('/^[0-9]{2}[A-Za-z]([0-9]{2})/', $nim, $m)) {
-            return 2000 + (int) $m[1];
-        }
-
-        return (int) date('Y');
-    }
-
-    private function shouldSyncExternalPhoto(?string $currentFoto, string $sdiPhoto): bool
-    {
-        if ($sdiPhoto === '' || (! str_starts_with($sdiPhoto, 'https://') && ! str_starts_with($sdiPhoto, 'http://'))) {
-            return false;
-        }
-
-        $existing = trim((string) ($currentFoto ?? ''));
-        if ($existing === '') {
-            return true;
-        }
-
-        // Jangan timpa jika sudah ada foto upload lokal; perbarui hanya jika masih berupa URL eksternal
-        return str_starts_with($existing, 'http://') || str_starts_with($existing, 'https://');
     }
 }

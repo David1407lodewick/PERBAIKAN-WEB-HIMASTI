@@ -2,13 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\AkunPengurus;
 use App\Models\Anggota;
+use App\Services\Sdi\AnggotaSyncService;
 use App\Services\Sdi\OidcService;
 use App\Services\Sdi\ServiceUsersClient;
 use App\Services\Sdi\ServiceUsersException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpClientRequest;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -467,6 +470,253 @@ class SdiIntegrationTest extends TestCase
             $this->assertSame(500, $e->httpStatus);
             $this->assertSame('error', $e->apiStatus);
         }
+    }
+
+    public function test_sinkronisasi_anggota_sdi_hanya_menyimpan_informatika_memetakan_status_dan_menjaga_tidak_aktif(): void
+    {
+        // Simulasikan USERS_SERVICE_TOKEN kosong (mengandalkan oidc_access_token sesi user)
+        config(['services.users_service.token' => '']);
+
+        $superAdmin = AkunPengurus::create([
+            'nama' => 'Admin Uji',
+            'username' => 'admin_sync_test',
+            'password_hash' => Hash::make('secret123'),
+            'peran' => 'Super Admin',
+            'status' => 'Aktif',
+        ]);
+
+        // Anggota sudah ada dengan status Tidak Aktif & foto lokal
+        Anggota::create([
+            'nim' => '11S23001',
+            'nama' => 'Nama Lama',
+            'angkatan' => 2023,
+            'program_studi' => 'Informatika',
+            'email' => 'ifs23001@students.del.ac.id',
+            'foto' => 'profil/custom-lokal.jpg',
+            'status' => Anggota::STATUS_TIDAK_AKTIF,
+        ]);
+
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake([
+            'https://service-users.del.ac.id/api/v1/users/mahasiswa*' => Http::response([
+                'status' => 'success',
+                'message' => 'Berhasil',
+                'data' => [
+                    'users' => [
+                        [
+                            'id' => 'u-1',
+                            'name' => 'Budi Santoso',
+                            'username' => 'ifs23001',
+                            'email' => 'ifs23001@students.del.ac.id',
+                            'alias' => 'Mahasiswa',
+                            'nim' => '11S23001',
+                            'photo' => 'https://service-users.del.ac.id/img/budi.png',
+                        ],
+                        [
+                            'id' => 'u-2',
+                            'name' => 'Siti Informatika',
+                            'username' => 'ifs24010',
+                            'email' => 'ifs24010@students.del.ac.id',
+                            'alias' => 'Mahasiswa',
+                            'nim' => '11S24010',
+                            'photo' => 'https://service-users.del.ac.id/img/siti.png',
+                        ],
+                        [
+                            'id' => 'u-3',
+                            'name' => 'Mahasiswa SI (Harus Dilewati)',
+                            'username' => 'iss24001',
+                            'email' => 'iss24001@students.del.ac.id',
+                            'alias' => 'Mahasiswa',
+                            'nim' => '12S24001',
+                        ],
+                        [
+                            'id' => 'u-4',
+                            'name' => 'Dosen (Harus Dilewati)',
+                            'username' => 'dosen01',
+                            'email' => 'dosen01@del.ac.id',
+                            'alias' => 'Dosen',
+                            'nim' => '11S99999',
+                        ],
+                    ],
+                    'pagination' => ['totalPages' => 1],
+                ],
+            ], 200),
+            'https://service-users.del.ac.id/api/v1/users?*' => Http::response([
+                'status' => 'success',
+                'message' => 'Berhasil',
+                'data' => [
+                    'users' => [
+                        [
+                            'id' => 'u-5',
+                            'name' => 'Alumni Informatika',
+                            'username' => 'ifs19002',
+                            'email' => 'ifs19002@del.ac.id',
+                            'alias' => 'Alumni',
+                            'nim' => '11S19002',
+                            'photo' => 'https://service-users.del.ac.id/img/alumni.png',
+                        ],
+                        [
+                            'id' => 'u-6',
+                            'name' => 'Alumni TE (Harus Dilewati)',
+                            'username' => 'els19002',
+                            'email' => 'els19002@del.ac.id',
+                            'alias' => 'Alumni',
+                            'nim' => '14S19002',
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        // Pastikan page /admin/anggota tidak membocorkan nilai token ke props frontend
+        $pageRes = $this->withSession([
+            'pengurus_id' => $superAdmin->id,
+            'oidc_access_token' => 'secret-oidc-session-jwt-value',
+        ])->get('/admin/anggota')->assertStatus(200);
+        $this->assertStringNotContainsString('secret-oidc-session-jwt-value', $pageRes->getContent());
+        $this->assertTrue($pageRes->viewData('page')['props']['sdiSync']['hasToken'] ?? false);
+
+        // Jalankan sinkronisasi lewat endpoint admin
+        $this->withSession([
+            'pengurus_id' => $superAdmin->id,
+            'oidc_access_token' => 'secret-oidc-session-jwt-value',
+        ])->post('/admin/anggota/sync-sdi', [
+            'include_alumni' => true,
+        ])->assertRedirect()->assertSessionHas('success');
+
+        // 11S23001 tetap Tidak Aktif & foto lokal tidak tertimpa, namun nama diperbarui
+        $existing = Anggota::where('nim', '11S23001')->firstOrFail();
+        $this->assertSame(Anggota::STATUS_TIDAK_AKTIF, $existing->status);
+        $this->assertSame('Budi Santoso', $existing->nama);
+        $this->assertSame('profil/custom-lokal.jpg', $existing->foto);
+
+        // Mahasiswa baru & Alumni Informatika masuk dengan status tepat
+        $this->assertDatabaseHas('anggota', [
+            'nim' => '11S24010',
+            'status' => Anggota::STATUS_AKTIF,
+            'angkatan' => 2024,
+        ]);
+        $this->assertDatabaseHas('anggota', [
+            'nim' => '11S19002',
+            'status' => Anggota::STATUS_ALUMNI,
+            'angkatan' => 2019,
+        ]);
+
+        // Prodi lain & Dosen tidak boleh tersimpan
+        $this->assertDatabaseMissing('anggota', ['nim' => '12S24001']);
+        $this->assertDatabaseMissing('anggota', ['nim' => '14S19002']);
+        $this->assertDatabaseMissing('anggota', ['nim' => '11S99999']);
+
+        // Halaman publik /anggota menampilkan Aktif, Tidak Aktif, dan Alumni dari tabel anggota
+        $publicRes = $this->get('/anggota')->assertStatus(200);
+        $ringkasan = $publicRes->viewData('page')['props']['ringkasanAnggota'] ?? [];
+        $this->assertSame(1, $ringkasan['Aktif'] ?? null);
+        $this->assertSame(1, $ringkasan['Tidak Aktif'] ?? null);
+        $this->assertSame(1, $ringkasan['Alumni'] ?? null);
+
+        // Command Artisan juga berjalan dengan --token
+        $this->artisan('himasti:sync-anggota', ['--token' => 'cli-bearer-token'])
+            ->assertExitCode(0);
+    }
+
+    public function test_admin_connect_sdi_menyinkronkan_anggota_tanpa_keluar_dari_sesi_pengurus_dan_rbac_ditegakkan(): void
+    {
+        config(['services.users_service.token' => '']);
+
+        $superAdmin = AkunPengurus::create([
+            'nama' => 'Admin OIDC',
+            'username' => 'admin_oidc_connect',
+            'password_hash' => Hash::make('secret123'),
+            'peran' => 'Super Admin',
+            'status' => 'Aktif',
+        ]);
+
+        $mphViewOnly = AkunPengurus::create([
+            'nama' => 'MPH Lihat',
+            'username' => 'mph_view_only',
+            'password_hash' => Hash::make('secret123'),
+            'peran' => 'MPH',
+            'status' => 'Aktif',
+        ]);
+
+        // Role Mode Lihat (MPH) dilarang menghubungkan SDI atau POST sync (403)
+        $this->withSession(['pengurus_id' => $mphViewOnly->id])
+            ->get('/admin/anggota/connect-sdi')
+            ->assertStatus(403);
+        $this->withSession(['pengurus_id' => $mphViewOnly->id])
+            ->post('/admin/anggota/sync-sdi')
+            ->assertStatus(403);
+
+        $idToken = $this->signJwt([
+            'iss' => 'https://sdi.del.ac.id/api/openId',
+            'aud' => 'himasti-web-client',
+            'sub' => 'admin-sdi-sub',
+            'exp' => time() + 300,
+        ]);
+
+        Http::swap(new \Illuminate\Http\Client\Factory());
+        Http::fake([
+            'https://sdi.del.ac.id/api/openId/.well-known/openid-configuration' => Http::response([
+                'issuer' => 'https://sdi.del.ac.id/api/openId',
+                'authorization_endpoint' => 'https://sdi.del.ac.id/api/openId/authorize',
+                'token_endpoint' => 'https://sdi.del.ac.id/api/openId/token',
+                'userinfo_endpoint' => 'https://sdi.del.ac.id/api/openId/userinfo',
+                'jwks_uri' => 'https://sdi.del.ac.id/api/openId/jwks',
+            ], 200),
+            'https://sdi.del.ac.id/api/openId/token' => Http::response([
+                'token_type' => 'Bearer',
+                'access_token' => 'fresh-admin-sync-token',
+                'id_token' => $idToken,
+            ], 200),
+            'https://sdi.del.ac.id/api/openId/jwks' => Http::response(['keys' => [$this->jwk]], 200),
+            'https://service-users.del.ac.id/api/v1/users/mahasiswa*' => Http::response([
+                'status' => 'success',
+                'message' => 'OK',
+                'data' => [
+                    'users' => [
+                        [
+                            'id' => 'u-sync-1',
+                            'name' => 'Grace Sihombing',
+                            'username' => 'ifs24019',
+                            'email' => 'ifs24019@students.del.ac.id',
+                            'alias' => 'Mahasiswa',
+                            'nim' => '11S24019',
+                        ],
+                    ],
+                    'pagination' => ['totalPages' => 1],
+                ],
+            ], 200),
+            'https://service-users.del.ac.id/api/v1/users?*' => Http::response([
+                'status' => 'success',
+                'message' => 'OK',
+                'data' => ['users' => []],
+            ], 200),
+        ]);
+
+        // 1. Klik Hubungkan SDI menyimpan intent admin_sync
+        $redirectRes = $this->withSession(['pengurus_id' => $superAdmin->id])
+            ->get('/admin/anggota/connect-sdi')
+            ->assertStatus(302);
+
+        $this->assertStringStartsWith('https://sdi.del.ac.id/api/openId/authorize?', (string) $redirectRes->headers->get('Location'));
+        $oidcAuth = session('oidc_auth');
+        $this->assertSame('admin_sync', $oidcAuth['intent'] ?? null);
+
+        // 2. Callback menjalankan sync & tetap login sebagai pengurus tanpa jadi anggota
+        $this->withSession([
+            'pengurus_id' => $superAdmin->id,
+            'oidc_auth' => $oidcAuth,
+        ])->get('/auth/openid/callback?code=sync-code&state=' . urlencode($oidcAuth['state']))
+            ->assertRedirect('/admin/anggota')
+            ->assertSessionHas('success');
+
+        $this->assertSame($superAdmin->id, session('pengurus_id'));
+        $this->assertNull(session('anggota_id'));
+        $this->assertSame('fresh-admin-sync-token', session('oidc_access_token'));
+        $this->assertDatabaseHas('anggota', [
+            'nim' => '11S24019',
+            'status' => Anggota::STATUS_AKTIF,
+        ]);
     }
 
     private function fakeOidcHttp(string $idToken, array $serviceUserMe): void
