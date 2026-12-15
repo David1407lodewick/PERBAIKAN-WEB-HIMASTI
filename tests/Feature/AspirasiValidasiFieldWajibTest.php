@@ -88,4 +88,4 @@ class AspirasiValidasiFieldWajibTest extends TestCase
 
         $this->assertDatabaseCount('aspirasi', 0);
     }
-}
+}//add test
