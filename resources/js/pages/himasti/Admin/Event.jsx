@@ -1,11 +1,13 @@
 import React from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import { Download } from "lucide-react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
 export default function Event({ events = [], selectedEvent = null, pendaftars = [], divisiList = [] }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("event");
     const form = useForm({
         divisi_id: divisiList[0]?.id || "",
         judul: "",
@@ -34,6 +36,7 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
     return (
         <AdminLayout title="Event & Pendaftar" pageTitle="Kelola Event HIMASTI & Daftar Peserta">
             <div className="stack" style={{ gap: "24px" }}>
+                {canEdit && (
                 <form onSubmit={submit} className="card stack">
                     <h2>Buat Event Baru</h2>
                     <div className="grid-3">
@@ -108,6 +111,7 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                         Simpan Event
                     </button>
                 </form>
+                )}
 
                 <div className="card stack">
                     <h2>Daftar Event ({events.length})</h2>
@@ -147,25 +151,29 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                                                 >
                                                     Pendaftar
                                                 </button>
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline btn-sm"
-                                                    onClick={() => router.post(`/admin/event/${ev.id}/toggle`, {}, { preserveScroll: true })}
-                                                >
-                                                    {ev.pendaftaran_dibuka ? "Tutup" : "Buka"}
-                                                </button>
-                                                <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
-                                                    Ganti Poster
-                                                    <input
-                                                        type="file"
-                                                        hidden
-                                                        accept=".jpg,.jpeg,.png,.webp"
-                                                        onChange={(e) =>
-                                                            e.target.files[0] &&
-                                                            router.post(`/admin/event/${ev.id}/poster`, { poster: e.target.files[0] }, { forceFormData: true, preserveScroll: true })
-                                                        }
-                                                    />
-                                                </label>
+                                                {canEdit && (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            className="btn btn-outline btn-sm"
+                                                            onClick={() => router.post(`/admin/event/${ev.id}/toggle`, {}, { preserveScroll: true })}
+                                                        >
+                                                            {ev.pendaftaran_dibuka ? "Tutup" : "Buka"}
+                                                        </button>
+                                                        <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
+                                                            Ganti Poster
+                                                            <input
+                                                                type="file"
+                                                                hidden
+                                                                accept=".jpg,.jpeg,.png,.webp"
+                                                                onChange={(e) =>
+                                                                    e.target.files[0] &&
+                                                                    router.post(`/admin/event/${ev.id}/poster`, { poster: e.target.files[0] }, { forceFormData: true, preserveScroll: true })
+                                                                }
+                                                            />
+                                                        </label>
+                                                    </>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>
@@ -192,9 +200,10 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                                         <tr>
                                             <th>Nomor</th>
                                             <th>Peserta</th>
+                                            <th>Status Peserta</th>
                                             <th>Instansi</th>
                                             <th>Status</th>
-                                            <th>Aksi</th>
+                                            {canEdit && <th>Aksi</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -205,19 +214,22 @@ export default function Event({ events = [], selectedEvent = null, pendaftars = 
                                                     <strong>{p.nama}</strong>
                                                     <div className="muted text-sm">{p.email}</div>
                                                 </td>
+                                                <td>{p.status_peserta || "-"}</td>
                                                 <td className="muted">{p.instansi}</td>
                                                 <td><span className={`badge ${generalStatusBadge(p.status)}`}>{p.status}</span></td>
-                                                <td>
-                                                    {p.status !== "Dibatalkan" && (
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-danger btn-sm"
-                                                            onClick={() => confirm(`Batalkan pendaftaran ${p.nomor}?`) && router.post(`/admin/pendaftaran/${p.id}/batal`)}
-                                                        >
-                                                            Batalkan
-                                                        </button>
-                                                    )}
-                                                </td>
+                                                {canEdit && (
+                                                    <td>
+                                                        {p.status !== "Dibatalkan" && (
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-danger btn-sm"
+                                                                onClick={() => confirm(`Batalkan pendaftaran ${p.nomor}?`) && router.post(`/admin/pendaftaran/${p.id}/batal`)}
+                                                            >
+                                                                Batalkan
+                                                            </button>
+                                                        )}
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>

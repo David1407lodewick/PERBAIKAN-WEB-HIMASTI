@@ -1,36 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, router, useForm, usePage } from "@inertiajs/react";
-import { Trophy } from "lucide-react";
 import PublicLayout from "../../../himasti/layouts/PublicLayout";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 import { formatRupiah } from "../../../himasti/lib/format";
-
-const CABANG_LOMBA = [
-    {
-        nama: "UI/UX Design",
-        peserta: "Tim 2–3 orang · SMA/Mahasiswa",
-        hadiah: "Total hadiah Rp 7,5 jt",
-        biayaDefault: "Biaya: Rp 100.000/tim",
-    },
-    {
-        nama: "Competitive Programming",
-        peserta: "Tim 3 orang · Mahasiswa",
-        hadiah: "Total hadiah Rp 10 jt",
-        biayaDefault: "Biaya: Rp 120.000/tim",
-    },
-    {
-        nama: "Capture the Flag",
-        peserta: "Tim 3 orang · Mahasiswa",
-        hadiah: "Total hadiah Rp 10 jt",
-        biayaDefault: "Biaya: Rp 120.000/tim",
-    },
-    {
-        nama: "Business IT Case",
-        peserta: "Tim 3 orang · Mahasiswa",
-        hadiah: "Total hadiah Rp 7,5 jt",
-        biayaDefault: "Biaya: Rp 100.000/tim",
-    },
-];
 
 function computeRemaining(isoString) {
     if (!isoString) return { hari: "00", jam: "00", menit: "00", detik: "00" };
@@ -46,7 +18,6 @@ function computeRemaining(isoString) {
 
 export default function EventDetail({
     event,
-    sponsors = [],
     cekQuery = { nomor: "", email: "" },
     cekHasil = null,
     cekTidakDitemukan = false,
@@ -66,7 +37,7 @@ export default function EventDetail({
     // 3-step registration form state (mapped to real POST /event/{id}/daftar)
     const [step, setStep] = useState(1);
     const [namaTim, setNamaTim] = useState(currentAnggota?.nama || "");
-    const [kategoriLomba, setKategoriLomba] = useState(CABANG_LOMBA[0].nama);
+    const [statusPeserta, setStatusPeserta] = useState(currentAnggota ? "Mahasiswa" : "Umum");
     const [kota, setKota] = useState("");
     const [stepError, setStepError] = useState("");
 
@@ -77,18 +48,11 @@ export default function EventDetail({
         instansi: currentAnggota ? `Institut Teknologi Del (${currentAnggota.nim})` : "",
     });
 
-    const handlePilihCabang = (namaCabang) => {
-        setKategoriLomba(namaCabang);
-        setStep(1);
-        const el = document.getElementById("formulir-pendaftaran");
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
-
     const handleNextStep = () => {
         setStepError("");
         if (step === 1) {
-            if (!namaTim.trim() || !form.data.instansi.trim()) {
-                setStepError("Nama tim dan Asal instansi wajib diisi.");
+            if (!namaTim.trim()) {
+                setStepError("Nama tim wajib diisi.");
                 return;
             }
             if (!form.data.nama.trim()) {
@@ -110,9 +74,9 @@ export default function EventDetail({
         e.preventDefault();
         setStepError("");
         const instansiLengkap = [
-            form.data.instansi.trim(),
-            kota.trim() ? kota.trim() : null,
-            kategoriLomba ? `(${kategoriLomba})` : null,
+            form.data.instansi.trim() || null,
+            kota.trim() || null,
+            statusPeserta ? `(${statusPeserta})` : null,
         ]
             .filter(Boolean)
             .join(" - ")
@@ -141,14 +105,6 @@ export default function EventDetail({
             { preserveScroll: true, preserveState: true }
         );
     };
-
-    const sponsorSlots = useMemo(() => {
-        const list = [...sponsors.slice(0, 6)];
-        while (list.length < 6) {
-            list.push({ id: `slot-${list.length}`, nama: "Sponsor", logo_url: null, isPlaceholder: true });
-        }
-        return list;
-    }, [sponsors]);
 
     const scrollToForm = () => {
         const el = document.getElementById("formulir-pendaftaran");
@@ -202,6 +158,11 @@ export default function EventDetail({
                                 "Kompetisi teknologi dan seminar nasional untuk pelajar dan mahasiswa se-Indonesia."}
                         </p>
 
+                        <p className="figma-evd-hero-meta" style={{ fontSize: "13.5px", color: "#334155", marginBottom: "18px", fontWeight: 600 }}>
+                            {event.tanggal} &middot; {event.waktu} &middot; {event.tempat} &middot; Biaya:{" "}
+                            {event.biaya > 0 ? formatRupiah(event.biaya) : "Gratis"} &middot; Kuota: {event.sisa_kuota}/{event.kuota}
+                        </p>
+
                         <button type="button" className="figma-evd-cta" onClick={scrollToForm}>
                             Daftar sekarang
                         </button>
@@ -244,39 +205,8 @@ export default function EventDetail({
             </section>
 
             <div style={{ background: "#FAFBFD" }}>
-                {/* 2. CABANG LOMBA — 4 Kartu Putih Persis Figma */}
-                <section className="section" style={{ paddingTop: "32px", paddingBottom: "22px" }}>
-                    <div className="container stack" style={{ gap: "20px" }}>
-                        <h2 style={{ color: "#0F1B4C", fontSize: "clamp(21px, 2.2vw, 26px)" }}>Cabang Lomba</h2>
-
-                        <div className="figma-evd-lomba-grid">
-                            {CABANG_LOMBA.map((c) => {
-                                const isSelected = kategoriLomba === c.nama;
-                                const biayaText =
-                                    event.biaya > 0 ? `Biaya: ${formatRupiah(event.biaya)}/tim` : c.biayaDefault;
-                                return (
-                                    <button
-                                        key={c.nama}
-                                        type="button"
-                                        className={`figma-evd-lomba-card ${isSelected ? "selected" : ""}`}
-                                        onClick={() => handlePilihCabang(c.nama)}
-                                    >
-                                        <span className="figma-evd-trophy-box" aria-hidden="true">
-                                            <Trophy size={18} />
-                                        </span>
-                                        <h3>{c.nama}</h3>
-                                        <div className="figma-evd-lomba-meta">{c.peserta}</div>
-                                        <div className="figma-evd-lomba-prize">{c.hadiah}</div>
-                                        <div className="figma-evd-lomba-fee">{biayaText}</div>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </section>
-
-                {/* 3. FORMULIR PENDAFTARAN — Kartu Putih 3 Langkah Persis Figma */}
-                <section id="formulir-pendaftaran" className="section" style={{ paddingTop: "16px", paddingBottom: "18px" }}>
+                {/* FORMULIR PENDAFTARAN — Kartu Putih 3 Langkah Persis Figma */}
+                <section id="formulir-pendaftaran" className="section" style={{ paddingTop: "32px", paddingBottom: "18px" }}>
                     <div className="container">
                         <div className="figma-evd-form-card">
                             <div className="figma-evd-form-head">
@@ -324,27 +254,24 @@ export default function EventDetail({
                                                 />
                                             </div>
                                             <div className="figma-evd-field">
-                                                <label htmlFor="evd-kategori">Kategori lomba *</label>
+                                                <label htmlFor="evd-status-peserta">Status *</label>
                                                 <select
-                                                    id="evd-kategori"
+                                                    id="evd-status-peserta"
                                                     className="figma-evd-input"
-                                                    value={kategoriLomba}
-                                                    onChange={(e) => setKategoriLomba(e.target.value)}
+                                                    value={statusPeserta}
+                                                    onChange={(e) => setStatusPeserta(e.target.value)}
                                                 >
-                                                    {CABANG_LOMBA.map((c) => (
-                                                        <option key={c.nama} value={c.nama}>
-                                                            {c.nama}
-                                                        </option>
-                                                    ))}
+                                                    <option value="Umum">Umum</option>
+                                                    <option value="Mahasiswa">Mahasiswa</option>
                                                 </select>
                                             </div>
                                             <div className="figma-evd-field">
-                                                <label htmlFor="evd-instansi">Asal instansi *</label>
+                                                <label htmlFor="evd-instansi">Asal instansi</label>
                                                 <input
                                                     id="evd-instansi"
                                                     type="text"
                                                     className="figma-evd-input"
-                                                    placeholder="Universitas / sekolah"
+                                                    placeholder="Universitas / sekolah (opsional)"
                                                     value={form.data.instansi}
                                                     onChange={(e) => form.setData("instansi", e.target.value)}
                                                 />
@@ -430,12 +357,12 @@ export default function EventDetail({
                                                 />
                                             </div>
                                             <div className="figma-evd-field">
-                                                <label>Kategori &amp; Instansi</label>
+                                                <label>Status &amp; Instansi</label>
                                                 <input
                                                     type="text"
                                                     className="figma-evd-input"
                                                     readOnly
-                                                    value={`${kategoriLomba} · ${form.data.instansi}`}
+                                                    value={`${statusPeserta}${form.data.instansi.trim() ? ` · ${form.data.instansi.trim()}` : ""}${kota.trim() ? ` · ${kota.trim()}` : ""}`}
                                                 />
                                             </div>
                                             <div className="figma-evd-field">
@@ -498,8 +425,8 @@ export default function EventDetail({
                     </div>
                 </section>
 
-                {/* 4. CEK STATUS PENDAFTARAN — Kartu Putih 4 Kolom Persis Figma */}
-                <section className="section" style={{ paddingTop: "10px", paddingBottom: "28px" }}>
+                {/* CEK STATUS PENDAFTARAN — Kartu Putih 4 Kolom Persis Figma */}
+                <section className="section" style={{ paddingTop: "10px", paddingBottom: "64px" }}>
                     <div className="container">
                         <div className="figma-evd-form-card">
                             <div className="figma-evd-form-head">
@@ -580,24 +507,6 @@ export default function EventDetail({
                                     </button>
                                 </div>
                             </form>
-                        </div>
-                    </div>
-                </section>
-
-                {/* 5. DIDUKUNG OLEH — 6 Sponsor Badge Navy Persis Figma */}
-                <section className="section" style={{ paddingTop: "12px", paddingBottom: "64px" }}>
-                    <div className="container stack" style={{ gap: "16px" }}>
-                        <h2 style={{ color: "#0F172A", fontSize: "18px", fontWeight: 800 }}>Didukung oleh</h2>
-                        <div className="figma-evd-sponsor-grid">
-                            {sponsorSlots.map((sp) => (
-                                <div key={sp.id} className="figma-evd-sponsor-pill" title={sp.nama}>
-                                    {sp.logo_url ? (
-                                        <img src={sp.logo_url} alt={sp.nama} />
-                                    ) : (
-                                        <span>{sp.isPlaceholder ? "[Sponsor]" : sp.nama}</span>
-                                    )}
-                                </div>
-                            ))}
                         </div>
                     </div>
                 </section>

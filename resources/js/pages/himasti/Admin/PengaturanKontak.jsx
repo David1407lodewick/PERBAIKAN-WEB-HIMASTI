@@ -1,8 +1,10 @@
 import React from "react";
-import { useForm } from "@inertiajs/react";
+import { useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 
 export default function PengaturanKontak({ fields = {}, values = {} }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("pengaturan_kontak");
     const initial = {};
     Object.keys(fields).forEach((key) => {
         initial[key] = values[key] || "";
@@ -30,6 +32,7 @@ export default function PengaturanKontak({ fields = {}, values = {} }) {
                             id={key}
                             type={meta.type === "email" ? "email" : meta.type === "url" ? "url" : "text"}
                             placeholder={meta.placeholder || ""}
+                            disabled={!canEdit}
                             value={form.data[key] || ""}
                             onChange={(e) => form.setData(key, e.target.value)}
                         />
@@ -37,9 +40,11 @@ export default function PengaturanKontak({ fields = {}, values = {} }) {
                     </div>
                 ))}
 
-                <button type="submit" className="btn btn-primary" disabled={form.processing} style={{ alignSelf: "flex-start" }}>
-                    {form.processing ? "Menyimpan..." : "Simpan Pengaturan Kontak"}
-                </button>
+                {canEdit && (
+                    <button type="submit" className="btn btn-primary" disabled={form.processing} style={{ alignSelf: "flex-start" }}>
+                        {form.processing ? "Menyimpan..." : "Simpan Pengaturan Kontak"}
+                    </button>
+                )}
             </form>
         </AdminLayout>
     );

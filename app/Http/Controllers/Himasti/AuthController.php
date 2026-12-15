@@ -5,13 +5,24 @@ namespace App\Http\Controllers\Himasti;
 use App\Http\Controllers\Controller;
 use App\Models\AkunPengurus;
 use App\Models\Anggota;
+use App\Services\Sdi\AnggotaSyncService;
+use App\Services\Sdi\OidcService;
+use App\Services\Sdi\ServiceUsersClient;
+use App\Services\Sdi\ServiceUsersException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class AuthController extends Controller
 {
+    public function __construct(
+        private OidcService $oidcService,
+        private ServiceUsersClient $usersClient,
+        private AnggotaSyncService $anggotaSyncService,
+    ) {}
+
     private const SDI_DIRECTORY = [
         '11S24031' => ['nama' => 'Erwin Juliandi Manurung', 'angkatan' => 2024, 'program_studi' => 'Informatika', 'email' => 'ifs24031@students.del.ac.id'],
         '11S24012' => ['nama' => 'Johan Christian Simanjuntak', 'angkatan' => 2024, 'program_studi' => 'Informatika', 'email' => 'ifs24012@students.del.ac.id'],
@@ -32,11 +43,269 @@ class AuthController extends Controller
             'sisaPercobaan' => null,
             'sisaMenit' => null,
             'errorMsg' => null,
+            'oidcEnabled' => $this->oidcService->isEnabled(),
         ]);
+    }
+
+    public function redirectOpenId(Request $request)
+    {
+        if (! $this->oidcService->isConfigured()) {
+            return redirect()->route('login', ['tab' => 'anggota'])
+                ->with('error', 'Autentikasi OpenID Connect SDI IT Del belum aktif atau belum dikonfigurasi pada server.');
+        }
+
+        try {
+            $redirectUri = trim((string) config('services.oidc.redirect_uri', '')) ?: route('sso.callback');
+            $authPayload = $this->oidcService->createAuthSessionPayload($redirectUri);
+            $authorizeUrl = $this->oidcService->buildAuthorizationUrl($authPayload);
+
+            $request->session()->put('oidc_auth', [
+                'state' => $authPayload['state'],
+                'nonce' => $authPayload['nonce'],
+                'code_verifier' => $authPayload['code_verifier'],
+                'redirect_uri' => $authPayload['redirect_uri'],
+                'created_at' => time(),
+            ]);
+            // Pastikan sesi PKCE/state tersimpan sebelum 302 redirect ke IdP
+            $request->session()->save();
+
+            return redirect()->away($authorizeUrl);
+        } catch (\Throwable $e) {
+            Log::warning('OIDC redirect failed', ['reason' => $e->getMessage()]);
+            return redirect()->route('login', ['tab' => 'anggota'])
+                ->with('error', 'Tidak dapat memulai login SDI IT Del: ' . $e->getMessage());
+        }
+    }
+
+    public function callbackOpenId(Request $request)
+    {
+        // Ambil & langsung hapus state/nonce/code_verifier dari session (sekali pakai)
+        $oidcSession = $request->session()->pull('oidc_auth');
+        $request->session()->save();
+
+        $intent = is_array($oidcSession) ? (string) ($oidcSession['intent'] ?? 'login') : 'login';
+        $errorRedirectRoute = $intent === 'admin_sync' ? 'admin.anggota' : 'login';
+        $errorRedirectParams = $intent === 'admin_sync' ? [] : ['tab' => 'anggota'];
+
+        $error = trim((string) $request->query('error', ''));
+        if ($error !== '') {
+            $desc = trim((string) $request->query('error_description', ''));
+            return redirect()->route($errorRedirectRoute, $errorRedirectParams)
+                ->with('error', 'Login SDI IT Del dibatalkan atau gagal: ' . ($desc !== '' ? $desc : $error));
+        }
+
+        $queryState = (string) $request->query('state', '');
+        $code = trim((string) $request->query('code', ''));
+
+        if (
+            ! is_array($oidcSession)
+            || empty($oidcSession['state'])
+            || empty($oidcSession['nonce'])
+            || empty($oidcSession['code_verifier'])
+            || empty($oidcSession['redirect_uri'])
+            || $queryState === ''
+            || ! hash_equals((string) $oidcSession['state'], $queryState)
+            || (time() - (int) ($oidcSession['created_at'] ?? 0)) > 900
+        ) {
+            return redirect()->route($errorRedirectRoute, $errorRedirectParams)
+                ->with('error', 'Sesi autentikasi SDI tidak valid atau sudah kedaluwarsa. Silakan ulangi proses masuk.');
+        }
+
+        if ($code === '') {
+            return redirect()->route($errorRedirectRoute, $errorRedirectParams)
+                ->with('error', 'Kode otorisasi OIDC tidak ditemukan pada respons callback SDI.');
+        }
+
+        try {
+            $tokens = $this->oidcService->exchangeCodeForToken(
+                $code,
+                (string) $oidcSession['code_verifier'],
+                (string) $oidcSession['redirect_uri']
+            );
+
+            $idClaims = $this->oidcService->validateIdToken(
+                (string) $tokens['id_token'],
+                (string) $oidcSession['nonce']
+            );
+
+            $accessToken = trim((string) ($tokens['access_token'] ?? ''));
+
+            if ($intent === 'admin_sync') {
+                return $this->handleAdminSyncCallback($request, $oidcSession, $accessToken);
+            }
+
+            $userInfo = $accessToken !== '' ? $this->oidcService->fetchUserInfo($accessToken) : [];
+
+            $serviceUser = [];
+            if ($accessToken !== '') {
+                try {
+                    $serviceUser = $this->usersClient->me($accessToken);
+                } catch (\Throwable $e) {
+                    Log::info('Service Users /users/me unavailable during OIDC callback, falling back', [
+                        'reason' => $e->getMessage(),
+                    ]);
+                }
+            }
+
+            if ($serviceUser === [] && $this->usersClient->hasServiceToken()) {
+                $lookupIdentifier = (string) ($userInfo['nim']
+                    ?? $idClaims['nim']
+                    ?? $userInfo['preferred_username']
+                    ?? $idClaims['preferred_username']
+                    ?? $idClaims['sub']
+                    ?? '');
+                if (trim($lookupIdentifier) !== '') {
+                    try {
+                        $serviceUser = $this->usersClient->scanIdentifier($lookupIdentifier) ?? [];
+                    } catch (\Throwable $e) {
+                        Log::info('Service Users scanIdentifier fallback skipped', ['reason' => $e->getMessage()]);
+                    }
+                }
+            }
+
+            $email = mb_strtolower(trim((string) (
+                $serviceUser['email']
+                ?? $userInfo['email']
+                ?? $idClaims['email']
+                ?? ''
+            )));
+
+            $username = trim((string) (
+                $serviceUser['username']
+                ?? $userInfo['preferred_username']
+                ?? $userInfo['username']
+                ?? $idClaims['preferred_username']
+                ?? $idClaims['username']
+                ?? ($email !== '' ? explode('@', $email)[0] : '')
+            ));
+
+            $aliasRaw = $serviceUser['alias'] ?? $userInfo['alias'] ?? $idClaims['alias'] ?? null;
+            $alias = $aliasRaw !== null ? trim((string) $aliasRaw) : null;
+
+            $nim = strtoupper(trim((string) (
+                $serviceUser['nim']
+                ?? $userInfo['nim']
+                ?? $idClaims['nim']
+                ?? ''
+            )));
+
+            if ($nim === '' && $email !== '') {
+                $byEmail = Anggota::whereRaw('LOWER(email) = ?', [$email])->first();
+                if ($byEmail) {
+                    $nim = strtoupper(trim((string) $byEmail->nim));
+                }
+            }
+
+            if ($nim === '' && preg_match('/^(11[A-Z]\d{4,}|\d{2}[A-Z]\d{4,})$/i', $username)) {
+                $nim = strtoupper($username);
+            }
+
+            [$eligible, $rejectReason] = $this->anggotaSyncService->checkInformatikaEligibility(
+                $idClaims,
+                $userInfo,
+                $serviceUser,
+                $nim,
+                $username,
+                $alias
+            );
+
+            if (! $eligible) {
+                return redirect()->route('login', ['tab' => 'anggota'])
+                    ->with('error', $rejectReason);
+            }
+
+            if ($nim === '') {
+                return redirect()->route('login', ['tab' => 'anggota'])
+                    ->with('error', 'Data NIM tidak ditemukan pada akun SDI Anda sehingga akses ke Portal Anggota tidak dapat diproses.');
+            }
+
+            $nama = trim((string) (
+                $serviceUser['name']
+                ?? $userInfo['name']
+                ?? $idClaims['name']
+                ?? $username
+                ?: $nim
+            ));
+
+            if ($email === '') {
+                $email = strtolower($username !== '' ? $username : $nim) . '@students.del.ac.id';
+            }
+
+            $angkatan = $this->anggotaSyncService->resolveAngkatan($idClaims, $userInfo, $serviceUser, $nim);
+            $sdiPhoto = trim((string) (
+                $serviceUser['photo']
+                ?? $userInfo['picture']
+                ?? $userInfo['photo']
+                ?? $idClaims['picture']
+                ?? ''
+            ));
+
+            $anggota = Anggota::where('nim', $nim)->first();
+            if (! $anggota && $email !== '') {
+                $anggota = Anggota::whereRaw('LOWER(email) = ?', [$email])->first();
+            }
+
+            if ($anggota) {
+                if (! $anggota->adalahAktif()) {
+                    return redirect()->route('login', ['tab' => 'anggota'])
+                        ->with('error', 'Akses Portal Anggota hanya diperuntukkan bagi Anggota berstatus Aktif. Status keanggotaan Anda saat ini: ' . $anggota->status . '.');
+                }
+
+                $updates = [
+                    'nim' => $nim,
+                    'nama' => $nama,
+                    'angkatan' => $angkatan,
+                    'program_studi' => 'Informatika',
+                    'email' => $email,
+                    'terakhir_login' => Carbon::now(),
+                ];
+
+                if ($this->anggotaSyncService->shouldSyncExternalPhoto($anggota->foto, $sdiPhoto)) {
+                    $updates['foto'] = $sdiPhoto;
+                }
+
+                $anggota->update($updates);
+            } else {
+                $createData = [
+                    'nim' => $nim,
+                    'nama' => $nama,
+                    'angkatan' => $angkatan,
+                    'program_studi' => 'Informatika',
+                    'email' => $email,
+                    'status' => Anggota::STATUS_AKTIF,
+                    'terakhir_login' => Carbon::now(),
+                ];
+
+                if ($this->anggotaSyncService->shouldSyncExternalPhoto(null, $sdiPhoto)) {
+                    $createData['foto'] = $sdiPhoto;
+                }
+
+                $anggota = Anggota::create($createData);
+            }
+
+            $request->session()->regenerate();
+            $request->session()->forget('pengurus_id');
+            $request->session()->put('anggota_id', $anggota->id);
+            if ($accessToken !== '') {
+                $request->session()->put('oidc_access_token', $accessToken);
+            }
+
+            return redirect()->route('portal.dashboard')
+                ->with('success', 'Selamat datang, ' . $anggota->nama . ' (' . $anggota->nim . ').');
+        } catch (\Throwable $e) {
+            Log::warning('OIDC callback failed', ['reason' => $e->getMessage()]);
+            return redirect()->route('login', ['tab' => 'anggota'])
+                ->with('error', $e->getMessage() ?: 'Autentikasi OpenID Connect SDI IT Del gagal.');
+        }
     }
 
     public function loginAnggota(Request $request)
     {
+        if ($this->oidcService->isEnabled()) {
+            return redirect()->route('login', ['tab' => 'anggota'])
+                ->with('error', 'Autentikasi anggota menggunakan OpenID Connect SDI IT Del. Silakan gunakan tombol "Masuk dengan Akun SDI IT Del".');
+        }
+
         $data = $request->validate([
             'sdi_identifier' => ['required', 'string', 'max:120'],
             'password' => ['required', 'string', 'max:120'],
@@ -113,6 +382,7 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->forget('pengurus_id');
         $request->session()->put('anggota_id', $anggota->id);
 
         return redirect()->route('portal.dashboard')
@@ -139,6 +409,7 @@ class AuthController extends Controller
                 'sisaMenit' => null,
                 'oldUsername' => $data['username'],
                 'errorMsg' => 'Username atau kata sandi salah.',
+                'oidcEnabled' => $this->oidcService->isEnabled(),
             ]);
         }
 
@@ -150,6 +421,7 @@ class AuthController extends Controller
                 'sisaMenit' => null,
                 'oldUsername' => $data['username'],
                 'errorMsg' => 'Akun pengurus Anda berstatus Nonaktif. Hubungi Super Admin atau BPH.',
+                'oidcEnabled' => $this->oidcService->isEnabled(),
             ]);
         }
 
@@ -161,6 +433,7 @@ class AuthController extends Controller
                 'sisaMenit' => $akun->sisaMenitKunci(),
                 'oldUsername' => $data['username'],
                 'errorMsg' => 'Akun Anda terkunci sementara selama ' . $akun->sisaMenitKunci() . ' menit karena 5 kali gagal login berturut-turut.',
+                'oidcEnabled' => $this->oidcService->isEnabled(),
             ]);
         }
 
@@ -182,6 +455,7 @@ class AuthController extends Controller
                     'sisaMenit' => 15,
                     'oldUsername' => $data['username'],
                     'errorMsg' => 'Akun dikunci selama 15 menit setelah 5 kali percobaan login gagal.',
+                    'oidcEnabled' => $this->oidcService->isEnabled(),
                 ]);
             }
 
@@ -195,6 +469,7 @@ class AuthController extends Controller
                 'sisaMenit' => null,
                 'oldUsername' => $data['username'],
                 'errorMsg' => "Username atau kata sandi salah. Sisa percobaan sebelum terkunci: {$sisa} dari 5.",
+                'oidcEnabled' => $this->oidcService->isEnabled(),
             ]);
         }
 
@@ -217,7 +492,7 @@ class AuthController extends Controller
                 $akun->catatLog('Login dan Akun', 'Logout Pengurus', "Pengurus {$akun->username} keluar dari sistem.");
             }
         }
-        $request->session()->forget(['anggota_id', 'pengurus_id']);
+        $request->session()->forget(['anggota_id', 'pengurus_id', 'oidc_access_token', 'oidc_auth']);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
@@ -233,6 +508,7 @@ class AuthController extends Controller
             'sisaMenit' => null,
             'oldUsername' => '',
             'errorMsg' => 'Username atau kata sandi salah. Sisa percobaan sebelum akun terkunci: 3 dari 5.',
+            'oidcEnabled' => $this->oidcService->isEnabled(),
         ]);
     }
 
@@ -245,6 +521,7 @@ class AuthController extends Controller
             'sisaMenit' => 15,
             'oldUsername' => '',
             'errorMsg' => 'Akun terkunci sementara selama 15 menit karena 5 kali percobaan login gagal berturut-turut.',
+            'oidcEnabled' => $this->oidcService->isEnabled(),
         ]);
     }
 
@@ -257,6 +534,7 @@ class AuthController extends Controller
             'sisaMenit' => null,
             'oldUsername' => '',
             'errorMsg' => 'Sesi login Anda telah berakhir demi keamanan. Silakan masuk kembali untuk melanjutkan.',
+            'oidcEnabled' => $this->oidcService->isEnabled(),
         ]);
     }
 
@@ -265,5 +543,57 @@ class AuthController extends Controller
         return Inertia::render('himasti/Auth/Forbidden', [
             'pesan' => 'Anda tidak memiliki izin untuk mengakses halaman atau modul ini.',
         ])->toResponse($request)->setStatusCode(403);
+    }
+
+    /**
+     * Tangani callback OIDC khusus untuk menghubungkan sesi SDI admin & menyinkronkan data anggota,
+     * tanpa mengubah sesi login pengurus yang sedang aktif.
+     *
+     * @param array<string, mixed> $oidcSession
+     */
+    private function handleAdminSyncCallback(Request $request, array $oidcSession, string $accessToken)
+    {
+        $sessionPengurusId = (int) $request->session()->get('pengurus_id', 0);
+        $expectedPengurusId = (int) ($oidcSession['pengurus_id'] ?? 0);
+
+        $akun = $sessionPengurusId > 0 ? AkunPengurus::find($sessionPengurusId) : null;
+        if (! $akun || $sessionPengurusId !== $expectedPengurusId || $akun->status !== 'Aktif' || ! $akun->bolehKelola('anggota')) {
+            return redirect()->route('login', ['tab' => 'pengurus'])
+                ->with('error', 'Sesi pengurus tidak valid atau tidak memiliki izin mengelola Data Anggota.');
+        }
+
+        if ($accessToken === '') {
+            return redirect()->route('admin.anggota')
+                ->with('error', 'Server SDI tidak mengembalikan access_token yang dapat digunakan untuk sinkronisasi.');
+        }
+
+        $request->session()->put('oidc_access_token', $accessToken);
+        $request->session()->save();
+
+        try {
+            $result = $this->anggotaSyncService->syncFromServiceUsers($accessToken, [
+                'angkatan' => $oidcSession['angkatan'] ?? null,
+                'include_alumni' => (bool) ($oidcSession['include_alumni'] ?? true),
+            ]);
+
+            $akun->catatLog(
+                'Data Anggota',
+                'Sinkronisasi Anggota dari SDI',
+                "Berhasil menyinkronkan {$result['filtered_informatika']} data S1 Informatika ({$result['created']} baru, {$result['updated']} diperbarui)."
+            );
+
+            $msg = "Akun SDI terhubung & sinkronisasi selesai: {$result['filtered_informatika']} anggota S1 Informatika diproses ({$result['created']} baru, {$result['updated']} diperbarui).";
+            if (! empty($result['warnings'])) {
+                $msg .= ' Catatan: ' . implode(' ', $result['warnings']);
+            }
+
+            return redirect()->route('admin.anggota')->with('success', $msg);
+        } catch (ServiceUsersException $e) {
+            if ($e->getCode() === 401) {
+                $request->session()->forget('oidc_access_token');
+            }
+            return redirect()->route('admin.anggota')
+                ->with('error', 'Akun SDI terhubung, namun penarikan data Service Users gagal: ' . $e->getMessage());
+        }
     }
 }

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Head, Link, router, usePage } from "@inertiajs/react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, User } from "lucide-react";
 import { FlashAlert } from "../components/SharedUI";
 
 /**
@@ -40,7 +40,7 @@ const MENU_GROUPS = [
                     { label: "Merchandise Store", href: "/admin/merchandise", mod: "merchandise" },
                 ],
             },
-            { label: "Hasil Rapat", pending: true, subs: [] },
+            { label: "Hasil Rapat", subs: [{ label: "Hasil Rapat", href: "/admin/hasil-rapat", mod: "hasil_rapat" }] },
             { label: "Akademik", subs: [{ label: "Akademik", href: "/admin/akademik", mod: "akademik" }] },
             { label: "Prestasi Mahasiswa", subs: [{ label: "Verifikasi Prestasi", href: "/admin/prestasi", mod: "prestasi" }] },
         ],
@@ -76,10 +76,11 @@ const MENU_GROUPS = [
     },
 ];
 
-export default function AdminLayout({ title, pageTitle, children }) {
+export default function AdminLayout({ title, pageTitle, modul = null, children }) {
     const { url, props } = usePage();
     const { currentPengurus } = props;
     const allowed = new Set(currentPengurus?.allowed_modules || []);
+    const editable = new Set(currentPengurus?.editable_modules || []);
     const [keyword, setKeyword] = useState("");
 
     const isActivePath = (path) => url === path || url.startsWith(path + "/") || url.startsWith(path + "?");
@@ -93,6 +94,8 @@ export default function AdminLayout({ title, pageTitle, children }) {
     })).filter((group) => group.items.length > 0);
 
     const allSubs = visibleGroups.flatMap((g) => g.items.flatMap((i) => i.subs));
+    const currentModul = modul || allSubs.find((s) => isActivePath(s.href))?.mod || null;
+    const isEditMode = currentModul ? editable.has(currentModul) : false;
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -107,7 +110,8 @@ export default function AdminLayout({ title, pageTitle, children }) {
             "/admin/oprec": ["oprec", "recruitment", "rekrutmen"],
             "/admin/pemira": ["pemira", "pemilihan", "kandidat"],
             "/admin/prestasi": ["prestasi", "lomba"],
-            "/admin/akademik": ["akademik", "bank soal", "tutor"],
+            "/admin/hasil-rapat": ["rapat", "hasil rapat", "notulen", "pleno"],
+            "/admin/akademik": ["akademik", "bank soal", "kalender"],
             "/admin/berita-galeri": ["berita", "galeri", "konten", "artikel", "foto"],
             "/admin/merchandise": ["store", "merchandise", "produk"],
             "/admin/kerja-sama": ["kerja sama", "kolaborasi", "sponsor", "mitra"],
@@ -190,9 +194,9 @@ export default function AdminLayout({ title, pageTitle, children }) {
                         ))}
 
                         <div className="adm-nav-section">
-                            <a href="/" className="adm-nav-link" target="_blank" rel="noopener noreferrer">
+                            <Link href="/" className="adm-nav-link">
                                 Lihat situs publik &#8599;
-                            </a>
+                            </Link>
                             <button type="button" className="adm-nav-link adm-nav-btn" onClick={() => router.post("/logout")}>
                                 Keluar
                             </button>
@@ -214,6 +218,20 @@ export default function AdminLayout({ title, pageTitle, children }) {
                             <button type="button" className="adm-back-btn" onClick={handleBack}>
                                 <ArrowLeft size={14} /> Kembali
                             </button>
+                            {currentPengurus && (
+                                <span
+                                    className={`adm-role-pill ${isEditMode ? "" : "is-view"}`}
+                                    aria-label={`Masuk sebagai ${currentPengurus.peran} – ${isEditMode ? "Mode Edit" : "Mode Lihat"}`}
+                                >
+                                    <span className="adm-role-pill-icon" aria-hidden="true">
+                                        <User size={15} />
+                                    </span>
+                                    <span className="adm-role-pill-text">
+                                        <strong>Masuk sebagai {currentPengurus.peran}</strong>
+                                        <span>{isEditMode ? "Mode Edit" : "Mode Lihat"}</span>
+                                    </span>
+                                </span>
+                            )}
                             <form onSubmit={handleSearch} role="search">
                                 <input
                                     type="search"

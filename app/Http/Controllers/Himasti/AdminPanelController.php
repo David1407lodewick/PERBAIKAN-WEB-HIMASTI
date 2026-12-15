@@ -13,6 +13,7 @@ use App\Models\Berita;
 use App\Models\Divisi;
 use App\Models\EventKegiatan;
 use App\Models\FotoGaleri;
+use App\Models\HasilRapat;
 use App\Models\KalenderAkademik;
 use App\Models\Kandidat;
 use App\Models\Kelas;
@@ -36,10 +37,15 @@ use App\Models\SiteSetting;
 use App\Models\TanggapanAspirasi;
 use App\Models\TransaksiKeuangan;
 use App\Services\ImageUploadService;
+use App\Services\Sdi\AnggotaSyncService;
+use App\Services\Sdi\OidcService;
+use App\Services\Sdi\ServiceUsersClient;
+use App\Services\Sdi\ServiceUsersException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -418,7 +424,7 @@ class AdminPanelController extends Controller
     // =========================================================================
     // TUGAS 2: KELOLA DATA & STATUS ANGGOTA (Aktif, Tidak Aktif, Alumni)
     // =========================================================================
-    public function anggota(Request $request)
+    public function anggota(Request $request, OidcService $oidcService, ServiceUsersClient $usersClient)
     {
         $statusFilter = (string) $request->query('status', '');
         $kelasFilter = (string) $request->query('kelas_id', '');
@@ -436,6 +442,9 @@ class AdminPanelController extends Controller
                 $sub->where('nama', 'like', "%{$q}%")->orWhere('nim', 'like', "%{$q}%");
             });
         }
+
+        $sessionToken = trim((string) $request->session()->get('oidc_access_token', ''));
+        $hasServiceToken = $usersClient->hasServiceToken();
 
         return Inertia::render('himasti/Admin/Anggota', [
             'anggotas' => $query->get()->map(fn ($a) => [
@@ -463,7 +472,110 @@ class AdminPanelController extends Controller
                 'kelas_id' => $kelasFilter,
                 'q' => $q,
             ],
+            'sdiSync' => [
+                'hasToken' => $sessionToken !== '' || $hasServiceToken,
+                'hasSessionToken' => $sessionToken !== '',
+                'hasServiceToken' => $hasServiceToken,
+                'oidcEnabled' => $oidcService->isEnabled(),
+                'prodiIdsConfigured' => ! empty(config('services.users_service.informatika_prodi_ids', [])),
+            ],
         ]);
+    }
+
+    public function connectSdiAnggota(Request $request, OidcService $oidcService)
+    {
+        $akun = $this->akun($request);
+        if (! $akun->bolehKelola('anggota')) {
+            return Inertia::render('himasti/Auth/Forbidden', [
+                'pesan' => 'Peran Anda (' . $akun->peran . ') hanya memiliki akses lihat (hanya baca) pada modul ini.',
+            ])->toResponse($request)->setStatusCode(403);
+        }
+
+        if (! $oidcService->isConfigured()) {
+            return redirect()->route('admin.anggota')
+                ->with('error', 'OpenID Connect SDI IT Del belum aktif atau belum dikonfigurasi.');
+        }
+
+        try {
+            $redirectUri = trim((string) config('services.oidc.redirect_uri', '')) ?: route('sso.callback');
+            $authPayload = $oidcService->createAuthSessionPayload($redirectUri);
+            $authorizeUrl = $oidcService->buildAuthorizationUrl($authPayload);
+
+            $angkatan = trim((string) $request->query('angkatan', ''));
+            $request->session()->put('oidc_auth', [
+                'state' => $authPayload['state'],
+                'nonce' => $authPayload['nonce'],
+                'code_verifier' => $authPayload['code_verifier'],
+                'redirect_uri' => $authPayload['redirect_uri'],
+                'created_at' => time(),
+                'intent' => 'admin_sync',
+                'pengurus_id' => $akun->id,
+                'angkatan' => is_numeric($angkatan) ? (int) $angkatan : null,
+                'include_alumni' => $request->query('include_alumni', '1') !== '0',
+            ]);
+            $request->session()->save();
+
+            return redirect()->away($authorizeUrl);
+        } catch (\Throwable $e) {
+            Log::warning('Admin SDI connect redirect failed', ['reason' => $e->getMessage()]);
+            return redirect()->route('admin.anggota')
+                ->with('error', 'Gagal menghubungkan ke SDI IT Del: ' . $e->getMessage());
+        }
+    }
+
+    public function syncAnggotaSdi(Request $request, AnggotaSyncService $syncService, ServiceUsersClient $usersClient)
+    {
+        $akun = $this->akun($request);
+        $data = $request->validate([
+            'angkatan' => ['nullable', 'integer', 'min:2010', 'max:2035'],
+            'include_alumni' => ['nullable', 'boolean'],
+        ]);
+
+        $sessionToken = trim((string) $request->session()->get('oidc_access_token', ''));
+        $serviceToken = trim((string) config('services.users_service.token', ''));
+        $token = $sessionToken !== '' ? $sessionToken : $serviceToken;
+
+        if ($token === '') {
+            return back()->with('error', 'Token SDI belum tersedia pada sesi ini. Silakan klik "Hubungkan Akun SDI & Sinkronkan" terlebih dahulu.');
+        }
+
+        $options = [
+            'angkatan' => $data['angkatan'] ?? null,
+            'include_alumni' => array_key_exists('include_alumni', $data) ? (bool) $data['include_alumni'] : true,
+        ];
+
+        try {
+            $result = $syncService->syncFromServiceUsers($token, $options);
+        } catch (ServiceUsersException $e) {
+            // Jika token sesi OIDC kedaluwarsa (401) dan masih ada USERS_SERVICE_TOKEN, coba fallback sekali lagi
+            if ($e->getCode() === 401 && $sessionToken !== '' && $serviceToken !== '' && $token === $sessionToken) {
+                $request->session()->forget('oidc_access_token');
+                try {
+                    $result = $syncService->syncFromServiceUsers($serviceToken, $options);
+                } catch (ServiceUsersException $fallbackError) {
+                    return back()->with('error', 'Sinkronisasi Service Users gagal: ' . $fallbackError->getMessage());
+                }
+            } else {
+                if ($e->getCode() === 401 && $sessionToken !== '') {
+                    $request->session()->forget('oidc_access_token');
+                    return back()->with('error', 'Sesi token SDI telah kedaluwarsa atau ditolak (' . $e->getMessage() . '). Silakan klik "Hubungkan Ulang Akun SDI".');
+                }
+                return back()->with('error', 'Sinkronisasi Service Users gagal: ' . $e->getMessage());
+            }
+        }
+
+        $akun->catatLog(
+            'Data Anggota',
+            'Sinkronisasi Anggota dari SDI',
+            "Sinkronisasi {$result['filtered_informatika']} anggota S1 Informatika ({$result['created']} baru, {$result['updated']} diperbarui)."
+        );
+
+        $msg = "Sinkronisasi SDI selesai: {$result['filtered_informatika']} anggota S1 Informatika diproses ({$result['created']} baru, {$result['updated']} diperbarui; {$result['skipped_non_informatika']} non-Informatika dilewati).";
+        if (! empty($result['warnings'])) {
+            $msg .= ' Catatan: ' . implode(' ', $result['warnings']);
+        }
+
+        return back()->with('success', $msg);
     }
 
     public function storeAnggota(Request $request)
@@ -711,14 +823,25 @@ class AdminPanelController extends Controller
         $selectedEvent = $events->firstWhere('id', $selectedEventId);
 
         $pendaftars = $selectedEvent
-            ? PendaftaranEvent::where('event_id', $selectedEvent->id)->orderByDesc('dibuat_pada')->get()->map(fn ($p) => [
-                'id' => $p->id,
-                'nomor' => $p->nomor,
-                'nama' => $p->nama,
-                'email' => $p->email,
-                'instansi' => $p->instansi,
-                'status' => $p->status,
-            ])
+            ? PendaftaranEvent::where('event_id', $selectedEvent->id)->orderByDesc('dibuat_pada')->get()->map(function ($p) {
+                $instansiRaw = trim((string) ($p->instansi ?? ''));
+                $statusPeserta = '-';
+                if (preg_match('/\((Umum|Mahasiswa)\)\s*$/i', $instansiRaw, $m)) {
+                    $statusPeserta = ucfirst(strtolower($m[1]));
+                } elseif (in_array(strtolower($instansiRaw), ['umum', 'mahasiswa'], true)) {
+                    $statusPeserta = ucfirst(strtolower($instansiRaw));
+                }
+
+                return [
+                    'id' => $p->id,
+                    'nomor' => $p->nomor,
+                    'nama' => $p->nama,
+                    'email' => $p->email,
+                    'instansi' => $p->instansi,
+                    'status_peserta' => $statusPeserta,
+                    'status' => $p->status,
+                ];
+            })
             : collect();
 
         $divisiList = $akun->peran === 'Ketua Divisi'
@@ -819,13 +942,20 @@ class AdminPanelController extends Controller
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Pendaftar Event');
-        $sheet->fromArray(['No', 'Nomor Pendaftaran', 'Nama Lengkap', 'Email', 'No HP', 'Instansi', 'Status', 'Tanggal Daftar'], null, 'A1');
+        $sheet->fromArray(['No', 'Nomor Pendaftaran', 'Nama Lengkap', 'Email', 'No HP', 'Status Peserta', 'Instansi', 'Status', 'Tanggal Daftar'], null, 'A1');
 
         $r = 2;
         foreach ($rows as $i => $row) {
+            $instansiRaw = trim((string) ($row->instansi ?? ''));
+            $statusPeserta = '-';
+            if (preg_match('/\((Umum|Mahasiswa)\)\s*$/i', $instansiRaw, $m)) {
+                $statusPeserta = ucfirst(strtolower($m[1]));
+            } elseif (in_array(strtolower($instansiRaw), ['umum', 'mahasiswa'], true)) {
+                $statusPeserta = ucfirst(strtolower($instansiRaw));
+            }
             $sheet->fromArray([
                 $i + 1, $row->nomor, $row->nama, $row->email, $row->no_hp ?? '-',
-                $row->instansi ?? '-', $row->status, optional($row->dibuat_pada)->format('Y-m-d H:i') ?? '-',
+                $statusPeserta, $row->instansi ?? '-', $row->status, optional($row->dibuat_pada)->format('Y-m-d H:i') ?? '-',
             ], null, "A{$r}");
             $r++;
         }
@@ -1213,34 +1343,19 @@ class AdminPanelController extends Controller
     {
         $tab = $request->query('tab', 'bank-soal');
         return Inertia::render('himasti/Admin/Akademik', [
-            'tab' => in_array($tab, ['bank-soal', 'tutor', 'kalender'], true) ? $tab : 'bank-soal',
+            'tab' => in_array($tab, ['bank-soal', 'kalender'], true) ? $tab : 'bank-soal',
             'bankSoals' => BankSoal::with(['pengunggah', 'penyetuju'])->orderByDesc('created_at')->get()->map(fn ($b) => [
                 'id' => $b->id,
+                'kode' => sprintf('AKD-%03d', $b->id),
                 'mata_kuliah' => $b->mata_kuliah,
                 'semester' => $b->semester,
                 'tahun' => $b->tahun,
                 'status' => $b->status,
                 'alasan_tolak' => $b->alasan_tolak,
                 'pengunggah' => $b->pengunggah?->nama ?? 'Pengurus',
+                'tanggal' => optional($b->created_at)->format('d M Y') ?? '-',
                 'download_url' => route('file.bank_soal', $b),
             ]),
-            'tutors' => PermintaanTutor::with(['pemohon', 'tutor'])->orderByDesc('created_at')->get()->map(fn ($t) => [
-                'id' => $t->id,
-                'mata_kuliah' => $t->mata_kuliah,
-                'topik' => $t->topik,
-                'waktu_luang' => $t->waktu_luang,
-                'mode' => $t->mode,
-                'status' => $t->status,
-                'pemohon_nama' => $t->pemohon?->nama,
-                'pemohon_nim' => $t->pemohon?->nim,
-                'tutor_id' => $t->tutor_id,
-                'jadwal' => $t->jadwal ?? '',
-                'tempat_atau_tautan' => $t->tempat_atau_tautan ?? '',
-                'alasan_tolak' => $t->alasan_tolak ?? '',
-                'isi_pengumuman' => $t->isi_pengumuman ?? '',
-                'boleh_pengumuman' => $t->bolehBuatPengumuman(),
-            ]),
-            'anggotas' => Anggota::where('status', Anggota::STATUS_AKTIF)->orderBy('nama')->get(['id', 'nama', 'nim']),
             'agendas' => KalenderAkademik::orderBy('tanggal_mulai')->get()->map(fn ($a) => [
                 'id' => $a->id,
                 'judul' => $a->judul,
@@ -1249,6 +1364,131 @@ class AdminPanelController extends Controller
                 'tanggal_selesai' => $a->tanggal_selesai->format('d M Y'),
             ]),
         ]);
+    }
+
+    public function exportBankSoalCsv(Request $request)
+    {
+        $akun = $this->akun($request);
+        $rows = BankSoal::with('pengunggah')->orderByDesc('created_at')->get();
+
+        $akun->catatLog('Akademik', 'Ekspor CSV Bank Soal', "Ekspor {$rows->count()} data bank soal.");
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['Kode', 'Mata Kuliah', 'Semester', 'Tahun', 'Pengunggah', 'Tanggal', 'Status', 'Alasan Tolak']);
+            foreach ($rows as $b) {
+                fputcsv($out, [
+                    sprintf('AKD-%03d', $b->id),
+                    $b->mata_kuliah,
+                    'Semester ' . $b->semester,
+                    $b->tahun,
+                    $b->pengunggah?->nama ?? 'Pengurus',
+                    optional($b->created_at)->format('Y-m-d') ?? '-',
+                    $b->status,
+                    $b->alasan_tolak ?? '-',
+                ]);
+            }
+            fclose($out);
+        }, 'Bank_Soal_HIMASTI_' . date('Ymd') . '.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function storeBankSoalAdmin(Request $request)
+    {
+        $akun = $this->akun($request);
+        $data = $request->validate([
+            'mata_kuliah' => ['required', 'string', 'max:150'],
+            'semester' => ['required', 'integer', 'min:1', 'max:8'],
+            'tahun' => ['required', 'integer', 'min:2015', 'max:2030'],
+            'status' => ['nullable', 'in:Menunggu Persetujuan,Disetujui,Ditolak'],
+            'alasan_tolak' => ['nullable', 'string', 'max:500'],
+            'file' => ['required', 'file', 'mimes:pdf', 'max:10240'],
+        ], [
+            'file.mimes' => 'Berkas bank soal wajib berformat PDF.',
+            'file.max' => 'Ukuran berkas bank soal maksimal 10 MB.',
+        ]);
+
+        $status = $data['status'] ?? 'Disetujui';
+        if ($status === 'Ditolak' && empty(trim((string) ($data['alasan_tolak'] ?? '')))) {
+            return back()->with('error', 'Alasan penolakan bank soal wajib diisi.');
+        }
+
+        $path = $request->file('file')->store('private/bank_soal', 'local');
+
+        $bs = BankSoal::create([
+            'mata_kuliah' => trim($data['mata_kuliah']),
+            'semester' => (int) $data['semester'],
+            'tahun' => (int) $data['tahun'],
+            'file' => $path,
+            'status' => $status,
+            'alasan_tolak' => $status === 'Ditolak' ? trim((string) $data['alasan_tolak']) : null,
+            'pengunggah_anggota_id' => null,
+            'disetujui_oleh' => $status === 'Menunggu Persetujuan' ? null : $akun->id,
+        ]);
+
+        $akun->catatLog('Akademik', 'Menambah Bank Soal', "Bank soal \"{$bs->mata_kuliah}\" ({$bs->tahun}) ditambahkan.");
+
+        return redirect()->route('admin.akademik', ['tab' => 'bank-soal'])
+            ->with('success', 'Bank soal berhasil ditambahkan.');
+    }
+
+    public function updateBankSoalAdmin(Request $request, BankSoal $bankSoal)
+    {
+        $akun = $this->akun($request);
+        $data = $request->validate([
+            'mata_kuliah' => ['required', 'string', 'max:150'],
+            'semester' => ['required', 'integer', 'min:1', 'max:8'],
+            'tahun' => ['required', 'integer', 'min:2015', 'max:2030'],
+            'status' => ['required', 'in:Menunggu Persetujuan,Disetujui,Ditolak'],
+            'alasan_tolak' => ['nullable', 'string', 'max:500'],
+            'file' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
+        ], [
+            'file.mimes' => 'Berkas bank soal wajib berformat PDF.',
+            'file.max' => 'Ukuran berkas bank soal maksimal 10 MB.',
+        ]);
+
+        if ($data['status'] === 'Ditolak' && empty(trim((string) ($data['alasan_tolak'] ?? '')))) {
+            return back()->with('error', 'Alasan penolakan bank soal wajib diisi.');
+        }
+
+        $path = $bankSoal->file;
+        if ($request->hasFile('file')) {
+            $newPath = $request->file('file')->store('private/bank_soal', 'local');
+            if ($path && \Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
+                \Illuminate\Support\Facades\Storage::disk('local')->delete($path);
+            }
+            $path = $newPath;
+        }
+
+        $bankSoal->update([
+            'mata_kuliah' => trim($data['mata_kuliah']),
+            'semester' => (int) $data['semester'],
+            'tahun' => (int) $data['tahun'],
+            'file' => $path,
+            'status' => $data['status'],
+            'alasan_tolak' => $data['status'] === 'Ditolak' ? trim((string) $data['alasan_tolak']) : null,
+            'disetujui_oleh' => $data['status'] === 'Menunggu Persetujuan' ? null : $akun->id,
+        ]);
+
+        $akun->catatLog('Akademik', 'Mengubah Bank Soal', "Bank soal \"{$bankSoal->mata_kuliah}\" diperbarui.");
+
+        return redirect()->route('admin.akademik', ['tab' => 'bank-soal'])
+            ->with('success', 'Data bank soal berhasil diperbarui.');
+    }
+
+    public function deleteBankSoalAdmin(Request $request, BankSoal $bankSoal)
+    {
+        $akun = $this->akun($request);
+        $judul = $bankSoal->mata_kuliah;
+        if ($bankSoal->file && \Illuminate\Support\Facades\Storage::disk('local')->exists($bankSoal->file)) {
+            \Illuminate\Support\Facades\Storage::disk('local')->delete($bankSoal->file);
+        }
+        $bankSoal->delete();
+        $akun->catatLog('Akademik', 'Menghapus Bank Soal', "Bank soal \"{$judul}\" dihapus.");
+
+        return redirect()->route('admin.akademik', ['tab' => 'bank-soal'])
+            ->with('success', 'Bank soal berhasil dihapus.');
     }
 
     public function moderasiBankSoal(Request $request, BankSoal $bankSoal)
@@ -1314,7 +1554,7 @@ class AdminPanelController extends Controller
         $akun = $this->akun($request);
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:200'],
-            'jenis' => ['required', 'in:Akademik,Ujian,Libur,Organisasi,Deadline'],
+            'jenis' => ['required', 'string', 'max:50'],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['required', 'date', 'after_or_equal:tanggal_mulai'],
             'keterangan' => ['nullable', 'string'],
@@ -1337,6 +1577,143 @@ class AdminPanelController extends Controller
     }
 
     // =========================================================================
+    // HASIL RAPAT (BPH & Super Admin kelola; peran lain hanya lihat)
+    // =========================================================================
+    public function hasilRapat(Request $request)
+    {
+        $akun = $this->akun($request);
+        $q = trim((string) $request->query('q', ''));
+        $divisiId = (string) $request->query('divisi_id', '');
+        $statusFilter = (string) $request->query('status', '');
+
+        $query = HasilRapat::with(['divisi', 'pengunggah'])
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id');
+
+        if ($q !== '') {
+            $query->where('judul', 'like', "%{$q}%");
+        }
+        if ($divisiId !== '' && is_numeric($divisiId)) {
+            $query->where('divisi_id', (int) $divisiId);
+        }
+        if (in_array($statusFilter, ['Final', 'Draf', 'Arsip'], true)) {
+            $query->where('status', $statusFilter);
+        }
+
+        $paginated = $query->paginate(7)->withQueryString();
+        $periodeAktif = Periode::where('aktif', true)->first();
+
+        return Inertia::render('himasti/Admin/HasilRapat', [
+            'canEdit' => $akun->bolehKelola('hasil_rapat'),
+            'summary' => [
+                'total' => HasilRapat::count(),
+                'menunggu_notulen' => HasilRapat::where(function ($sub) {
+                    $sub->whereNull('ringkasan')
+                        ->orWhere('ringkasan', '')
+                        ->orWhere('status', 'Draf');
+                })->count(),
+            ],
+            'rapats' => [
+                'data' => collect($paginated->items())->map(fn (HasilRapat $r) => [
+                    'id' => $r->id,
+                    'judul' => $r->judul,
+                    'jenis' => $r->jenis,
+                    'divisi_id' => $r->divisi_id,
+                    'divisi_nama' => $r->divisi?->nama ?? 'Umum',
+                    'tanggal' => optional($r->tanggal)->format('Y-m-d') ?? '',
+                    'tanggal_fmt' => optional($r->tanggal)->format('d M Y') ?? '-',
+                    'jumlah_peserta' => (int) $r->jumlah_peserta,
+                    'ringkasan' => $r->ringkasan ?? '',
+                    'diunggah_oleh' => $r->pengunggah?->nama ?? 'BPH HIMASTI',
+                    'status' => $r->status,
+                ])->values(),
+                'current_page' => $paginated->currentPage(),
+                'last_page' => $paginated->lastPage(),
+                'total' => $paginated->total(),
+                'from' => $paginated->firstItem() ?? 0,
+                'to' => $paginated->lastItem() ?? 0,
+                'prev_page_url' => $paginated->previousPageUrl(),
+                'next_page_url' => $paginated->nextPageUrl(),
+            ],
+            'divisiList' => Divisi::when($periodeAktif, fn ($sub) => $sub->where('periode_id', $periodeAktif->id))
+                ->orderBy('nama')->get(['id', 'nama']),
+            'filters' => [
+                'q' => $q,
+                'divisi_id' => $divisiId,
+                'status' => $statusFilter,
+            ],
+        ]);
+    }
+
+    public function storeHasilRapat(Request $request)
+    {
+        $akun = $this->akun($request);
+        abort_if(! $akun->bolehKelola('hasil_rapat'), 403, 'Hanya BPH dan Super Admin yang dapat mengunggah hasil rapat.');
+
+        $data = $request->validate([
+            'judul' => ['required', 'string', 'max:200'],
+            'jenis' => ['required', 'string', 'max:60'],
+            'divisi_id' => ['nullable', 'exists:divisi,id'],
+            'tanggal' => ['nullable', 'date'],
+            'jumlah_peserta' => ['nullable', 'integer', 'min:0', 'max:10000'],
+            'ringkasan' => ['nullable', 'string', 'max:10000'],
+            'status' => ['nullable', 'in:Final,Draf,Arsip'],
+        ]);
+
+        $ringkasan = trim((string) ($data['ringkasan'] ?? ''));
+        $status = $data['status'] ?? ($ringkasan !== '' ? 'Final' : 'Draf');
+
+        HasilRapat::create([
+            'judul' => trim($data['judul']),
+            'jenis' => trim($data['jenis']),
+            'divisi_id' => $data['divisi_id'] ?: null,
+            'tanggal' => $data['tanggal'] ?: Carbon::today()->toDateString(),
+            'jumlah_peserta' => (int) ($data['jumlah_peserta'] ?? 0),
+            'ringkasan' => $ringkasan !== '' ? $ringkasan : null,
+            'status' => $status,
+            'diunggah_oleh' => $akun->id,
+        ]);
+
+        $akun->catatLog('Hasil Rapat', 'Mengunggah Hasil Rapat', "Hasil rapat \"{$data['judul']}\" ditambahkan.");
+
+        return redirect()->route('admin.hasil_rapat')->with('success', 'Hasil rapat berhasil disimpan.');
+    }
+
+    public function updateHasilRapat(Request $request, HasilRapat $rapat)
+    {
+        $akun = $this->akun($request);
+        abort_if(! $akun->bolehKelola('hasil_rapat'), 403, 'Hanya BPH dan Super Admin yang dapat mengubah hasil rapat.');
+
+        $data = $request->validate([
+            'judul' => ['required', 'string', 'max:200'],
+            'jenis' => ['required', 'string', 'max:60'],
+            'divisi_id' => ['nullable', 'exists:divisi,id'],
+            'tanggal' => ['nullable', 'date'],
+            'jumlah_peserta' => ['nullable', 'integer', 'min:0', 'max:10000'],
+            'ringkasan' => ['nullable', 'string', 'max:10000'],
+            'status' => ['nullable', 'in:Final,Draf,Arsip'],
+        ]);
+
+        $ringkasan = trim((string) ($data['ringkasan'] ?? ''));
+        $status = $data['status'] ?? ($ringkasan !== '' ? 'Final' : 'Draf');
+
+        $rapat->update([
+            'judul' => trim($data['judul']),
+            'jenis' => trim($data['jenis']),
+            'divisi_id' => $data['divisi_id'] ?: null,
+            'tanggal' => $data['tanggal'] ?: $rapat->tanggal,
+            'jumlah_peserta' => (int) ($data['jumlah_peserta'] ?? 0),
+            'ringkasan' => $ringkasan !== '' ? $ringkasan : null,
+            'status' => $status,
+        ]);
+
+        $akun->catatLog('Hasil Rapat', 'Memperbarui Hasil Rapat', "Hasil rapat \"{$rapat->judul}\" diperbarui.");
+
+        return redirect()->route('admin.hasil_rapat')
+            ->with('success', 'Hasil rapat berhasil diperbarui.');
+    }
+
+    // =========================================================================
     // VERIFIKASI PRESTASI & KERJA SAMA
     // =========================================================================
     public function prestasi(Request $request)
@@ -1348,19 +1725,31 @@ class AdminPanelController extends Controller
                 'nama_lomba' => $pr->nama_lomba,
                 'nama_peraih' => $pr->namaPeraih(),
                 'capaian' => $pr->capaian,
+                'kategori' => $pr->kategori ?? 'Lomba',
                 'tingkat' => $pr->tingkat,
                 'tanggal' => optional($pr->tanggal)->format('d M Y'),
                 'link_bukti' => $pr->link_bukti ?? '',
+                'ringkasan' => $pr->ringkasan ?? '',
+                'detail' => $pr->detail ?? '',
                 'bukti_url' => $pr->bukti ? route('file.bukti_prestasi', $pr) : null,
+                'foto_url' => $pr->foto ? ImageUploadService::resolveUrl($pr->foto) : null,
             ]),
             'semua' => [
                 'data' => collect($paginated->items())->map(fn ($s) => [
                     'id' => $s->id,
+                    'kode' => 'PRS-' . str_pad((string) $s->id, 3, '0', STR_PAD_LEFT),
                     'nama_peraih' => $s->namaPeraih(),
+                    'nim' => $s->anggota?->nim ?? '-',
                     'nama_lomba' => $s->nama_lomba,
                     'capaian' => $s->capaian,
+                    'kategori' => $s->kategori ?? 'Lomba',
                     'tingkat' => $s->tingkat,
-                    'link_bukti' => $s->link_bukti,
+                    'link_bukti' => $s->link_bukti ?? '',
+                    'ringkasan' => $s->ringkasan ?? '',
+                    'detail' => $s->detail ?? '',
+                    'bukti_url' => $s->bukti ? route('file.bukti_prestasi', $s) : null,
+                    'foto_url' => $s->publicImageUrl(),
+                    'public_detail_url' => $s->status === 'Disetujui' ? route('prestasi.detail', $s) : null,
                     'status' => $s->status,
                 ])->values(),
                 'current_page' => $paginated->currentPage(),
@@ -1379,16 +1768,29 @@ class AdminPanelController extends Controller
             'keputusan' => ['required', 'in:Disetujui,Ditolak'],
             'alasan_tolak' => ['nullable', 'string', 'max:500'],
             'link_bukti' => ['nullable', 'url', 'max:500'],
-        ]);
+            'kategori' => ['nullable', 'string', 'max:60'],
+            'ringkasan' => ['nullable', 'string', 'max:2000'],
+            'detail' => ['nullable', 'string', 'max:5000'],
+            'foto' => ImageUploadService::imageRules(false, 2048),
+        ], ImageUploadService::validationMessages('foto', 2));
 
         if ($data['keputusan'] === 'Ditolak' && empty(trim((string) ($data['alasan_tolak'] ?? '')))) {
             return back()->with('error', 'Alasan penolakan prestasi wajib diisi.');
+        }
+
+        $fotoPath = $prestasi->foto;
+        if ($request->hasFile('foto')) {
+            $fotoPath = ImageUploadService::replace($prestasi->foto, $request->file('foto'), 'prestasi');
         }
 
         $prestasi->update([
             'status' => $data['keputusan'],
             'alasan_tolak' => $data['keputusan'] === 'Ditolak' ? trim($data['alasan_tolak']) : null,
             'link_bukti' => array_key_exists('link_bukti', $data) && $data['link_bukti'] ? trim($data['link_bukti']) : $prestasi->link_bukti,
+            'kategori' => array_key_exists('kategori', $data) && $data['kategori'] ? trim($data['kategori']) : ($prestasi->kategori ?? 'Lomba'),
+            'ringkasan' => array_key_exists('ringkasan', $data) && trim((string) $data['ringkasan']) !== '' ? trim($data['ringkasan']) : $prestasi->ringkasan,
+            'detail' => array_key_exists('detail', $data) && trim((string) $data['detail']) !== '' ? trim($data['detail']) : $prestasi->detail,
+            'foto' => $fotoPath,
             'diverifikasi_oleh' => $akun->id,
         ]);
         $akun->catatLog('Prestasi', 'Verifikasi Prestasi', "Prestasi \"{$prestasi->nama_lomba}\" -> {$data['keputusan']}.");
@@ -1396,10 +1798,39 @@ class AdminPanelController extends Controller
         return back()->with('success', "Prestasi \"{$prestasi->nama_lomba}\" kini berstatus {$data['keputusan']}.");
     }
 
+    public function updatePrestasiDetail(Request $request, Prestasi $prestasi)
+    {
+        $akun = $this->akun($request);
+        $data = $request->validate([
+            'link_bukti' => ['nullable', 'url', 'max:500'],
+            'kategori' => ['nullable', 'string', 'max:60'],
+            'ringkasan' => ['nullable', 'string', 'max:2000'],
+            'detail' => ['nullable', 'string', 'max:5000'],
+            'foto' => ImageUploadService::imageRules(false, 2048),
+        ], ImageUploadService::validationMessages('foto', 2));
+
+        $fotoPath = $prestasi->foto;
+        if ($request->hasFile('foto')) {
+            $fotoPath = ImageUploadService::replace($prestasi->foto, $request->file('foto'), 'prestasi');
+        }
+
+        $prestasi->update([
+            'link_bukti' => ! empty(trim((string) ($data['link_bukti'] ?? ''))) ? trim($data['link_bukti']) : null,
+            'kategori' => ! empty(trim((string) ($data['kategori'] ?? ''))) ? trim($data['kategori']) : ($prestasi->kategori ?? 'Lomba'),
+            'ringkasan' => ! empty(trim((string) ($data['ringkasan'] ?? ''))) ? trim($data['ringkasan']) : null,
+            'detail' => ! empty(trim((string) ($data['detail'] ?? ''))) ? trim($data['detail']) : null,
+            'foto' => $fotoPath,
+        ]);
+
+        $akun->catatLog('Prestasi', 'Memperbarui Detail Prestasi', "Detail & tautan prestasi \"{$prestasi->nama_lomba}\" diperbarui.");
+
+        return back()->with('success', "Detail & tautan prestasi \"{$prestasi->nama_lomba}\" berhasil disimpan.");
+    }
+
     public function kerjaSama(Request $request)
     {
         $akun = $this->akun($request);
-        $canManageMitra = in_array($akun->peran, ['Super Admin', 'BPH'], true);
+        $canManageMitra = $akun->bolehKelola('kerja_sama');
 
         return Inertia::render('himasti/Admin/KerjaSama', [
             'canManageMitra' => $canManageMitra,
@@ -1427,7 +1858,7 @@ class AdminPanelController extends Controller
     public function storeMitraPartner(Request $request)
     {
         $akun = $this->akun($request);
-        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH'], true), 403, 'Hanya BPH dan Super Admin yang dapat mengelola logo mitra.');
+        abort_unless($akun->bolehKelola('kerja_sama'), 403, 'Peran Anda hanya memiliki akses lihat pada modul Kerja Sama.');
 
         $data = $request->validate([
             'nama_instansi' => ['required', 'string', 'max:160'],
@@ -1454,7 +1885,7 @@ class AdminPanelController extends Controller
     public function updateMitraPartnerLogo(Request $request, MitraPartner $mitra)
     {
         $akun = $this->akun($request);
-        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH'], true), 403, 'Hanya BPH dan Super Admin yang dapat mengelola logo mitra.');
+        abort_unless($akun->bolehKelola('kerja_sama'), 403, 'Peran Anda hanya memiliki akses lihat pada modul Kerja Sama.');
 
         $request->validate([
             'logo' => ImageUploadService::imageRules(true, 2048),
@@ -1471,7 +1902,7 @@ class AdminPanelController extends Controller
     public function toggleMitraPartner(Request $request, MitraPartner $mitra)
     {
         $akun = $this->akun($request);
-        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH'], true), 403, 'Hanya BPH dan Super Admin yang dapat mengelola logo mitra.');
+        abort_unless($akun->bolehKelola('kerja_sama'), 403, 'Peran Anda hanya memiliki akses lihat pada modul Kerja Sama.');
 
         $mitra->update(['aktif' => ! $mitra->aktif]);
         $statusLabel = $mitra->aktif ? 'Ditampilkan' : 'Disembunyikan';
@@ -1483,7 +1914,7 @@ class AdminPanelController extends Controller
     public function deleteMitraPartner(Request $request, MitraPartner $mitra)
     {
         $akun = $this->akun($request);
-        abort_unless(in_array($akun->peran, ['Super Admin', 'BPH'], true), 403, 'Hanya BPH dan Super Admin yang dapat mengelola logo mitra.');
+        abort_unless($akun->bolehKelola('kerja_sama'), 403, 'Peran Anda hanya memiliki akses lihat pada modul Kerja Sama.');
 
         $nama = $mitra->nama_instansi;
         $mitra->delete();

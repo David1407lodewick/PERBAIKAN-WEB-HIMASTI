@@ -1,10 +1,10 @@
 import React, { useRef, useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import { Building2, Eye, EyeOff, ImagePlus, Trash2, Upload } from "lucide-react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
-function KerjaSamaItem({ k }) {
+function KerjaSamaItem({ k, canEdit }) {
     const [status, setStatus] = useState(k.status);
     const [catatan, setCatatan] = useState(k.catatan || "");
 
@@ -19,27 +19,33 @@ function KerjaSamaItem({ k }) {
                 <span className={`badge ${generalStatusBadge(k.status)}`}>{k.status}</span>
             </div>
             <p style={{ whiteSpace: "pre-line", color: "var(--ink-soft)" }}>{k.pesan}</p>
-            <div className="row" style={{ paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
-                <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: "8px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
-                    <option value="Baru">Baru</option>
-                    <option value="Dihubungi">Dihubungi</option>
-                    <option value="Selesai">Selesai</option>
-                </select>
-                <input
-                    type="text"
-                    placeholder="Catatan tindak lanjut BPH..."
-                    value={catatan}
-                    onChange={(e) => setCatatan(e.target.value)}
-                    style={{ flex: 1, minWidth: "240px", padding: "8px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
-                />
-                <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => router.post(`/admin/kerja-sama/${k.id}`, { status, catatan }, { preserveScroll: true })}
-                >
-                    Simpan Tindak Lanjut
-                </button>
-            </div>
+            {canEdit ? (
+                <div className="row" style={{ paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
+                    <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: "8px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}>
+                        <option value="Baru">Baru</option>
+                        <option value="Dihubungi">Dihubungi</option>
+                        <option value="Selesai">Selesai</option>
+                    </select>
+                    <input
+                        type="text"
+                        placeholder="Catatan tindak lanjut BPH..."
+                        value={catatan}
+                        onChange={(e) => setCatatan(e.target.value)}
+                        style={{ flex: 1, minWidth: "240px", padding: "8px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
+                    />
+                    <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => router.post(`/admin/kerja-sama/${k.id}`, { status, catatan }, { preserveScroll: true })}
+                    >
+                        Simpan Tindak Lanjut
+                    </button>
+                </div>
+            ) : k.catatan ? (
+                <div className="muted text-sm" style={{ paddingTop: "8px", borderTop: "1px solid var(--line)" }}>
+                    <strong>Catatan tindak lanjut:</strong> {k.catatan}
+                </div>
+            ) : null}
         </div>
     );
 }
@@ -140,6 +146,8 @@ function MitraLogoCard({ m }) {
 }
 
 export default function KerjaSama({ daftar = [], mitraList = [], canManageMitra = false }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("kerja_sama");
     const [tab, setTab] = useState(canManageMitra ? "mitra" : "pengajuan");
     const [preview, setPreview] = useState(null);
     const fileInputRef = useRef(null);
@@ -286,7 +294,7 @@ export default function KerjaSama({ daftar = [], mitraList = [], canManageMitra 
                         {daftar.length === 0 ? (
                             <div className="card empty">Belum ada pengajuan kerja sama masuk.</div>
                         ) : (
-                            daftar.map((k) => <KerjaSamaItem key={k.id} k={k} />)
+                            daftar.map((k) => <KerjaSamaItem key={k.id} k={k} canEdit={canEdit} />)
                         )}
                     </div>
                 )}

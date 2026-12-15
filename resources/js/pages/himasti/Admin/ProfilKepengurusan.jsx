@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { MediaImage } from "../../../himasti/components/SharedUI";
 
@@ -12,6 +12,8 @@ export default function ProfilKepengurusan({
     pengurusList = [],
     banners = [],
 }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("profil_kepengurusan");
     const [activeTab, setActiveTab] = useState(tab);
     const activeDivisis = divisis.filter((d) => d.periode_aktif);
 
@@ -87,24 +89,27 @@ export default function ProfilKepengurusan({
                         <h2>Profil, Visi &amp; Misi HIMASTI</h2>
                         <div className="field">
                             <label>Profil / Tentang HIMASTI</label>
-                            <textarea rows={5} required value={pForm.data.tentang} onChange={(e) => pForm.setData("tentang", e.target.value)} />
+                            <textarea rows={5} required disabled={!canEdit} value={pForm.data.tentang} onChange={(e) => pForm.setData("tentang", e.target.value)} />
                         </div>
                         <div className="field">
                             <label>Visi</label>
-                            <textarea rows={3} required value={pForm.data.visi} onChange={(e) => pForm.setData("visi", e.target.value)} />
+                            <textarea rows={3} required disabled={!canEdit} value={pForm.data.visi} onChange={(e) => pForm.setData("visi", e.target.value)} />
                         </div>
                         <div className="field">
                             <label>Misi</label>
-                            <textarea rows={5} required value={pForm.data.misi} onChange={(e) => pForm.setData("misi", e.target.value)} />
+                            <textarea rows={5} required disabled={!canEdit} value={pForm.data.misi} onChange={(e) => pForm.setData("misi", e.target.value)} />
                         </div>
-                        <button type="submit" className="btn btn-primary" disabled={pForm.processing} style={{ alignSelf: "flex-start" }}>
-                            Simpan Profil Organisasi
-                        </button>
+                        {canEdit && (
+                            <button type="submit" className="btn btn-primary" disabled={pForm.processing} style={{ alignSelf: "flex-start" }}>
+                                Simpan Profil Organisasi
+                            </button>
+                        )}
                     </form>
                 )}
 
                 {activeTab === "periode" && (
-                    <div className="grid-2" style={{ alignItems: "start" }}>
+                    <div className={canEdit ? "grid-2" : "stack"} style={{ alignItems: "start" }}>
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -135,6 +140,7 @@ export default function ProfilKepengurusan({
                                 Simpan Periode
                             </button>
                         </form>
+                        )}
 
                         <div className="card stack">
                             <h2>Daftar Periode &amp; Arsip</h2>
@@ -145,7 +151,7 @@ export default function ProfilKepengurusan({
                                             <th>Periode</th>
                                             <th>Divisi / Pengurus</th>
                                             <th>Status</th>
-                                            <th>Aksi</th>
+                                            {canEdit && <th>Aksi</th>}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -158,17 +164,19 @@ export default function ProfilKepengurusan({
                                                         {p.aktif ? "Periode Aktif" : "Arsip (Hanya Baca)"}
                                                     </span>
                                                 </td>
-                                                <td>
-                                                    {!p.aktif && (
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-outline btn-sm"
-                                                            onClick={() => router.post(`/admin/periode/${p.id}/aktifkan`)}
-                                                        >
-                                                            Aktifkan
-                                                        </button>
-                                                    )}
-                                                </td>
+                                                {canEdit && (
+                                                    <td>
+                                                        {!p.aktif && (
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline btn-sm"
+                                                                onClick={() => router.post(`/admin/periode/${p.id}/aktifkan`)}
+                                                            >
+                                                                Aktifkan
+                                                            </button>
+                                                        )}
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>
@@ -180,6 +188,7 @@ export default function ProfilKepengurusan({
 
                 {activeTab === "divisi" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -223,6 +232,7 @@ export default function ProfilKepengurusan({
                                 Tambah Divisi
                             </button>
                         </form>
+                        )}
 
                         <div className="grid-3">
                             {divisis.map((d) => (
@@ -236,7 +246,7 @@ export default function ProfilKepengurusan({
                                         <h3 style={{ fontSize: "19px" }}>{d.nama}</h3>
                                         <p className="muted text-sm">{d.deskripsi || "-"}</p>
                                     </div>
-                                    {d.periode_aktif && (
+                                    {canEdit && d.periode_aktif && (
                                         <div className="row-between" style={{ paddingTop: "10px", borderTop: "1px solid var(--line)" }}>
                                             <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
                                                 Ganti Foto
@@ -264,6 +274,7 @@ export default function ProfilKepengurusan({
 
                 {activeTab === "pengurus" && (
                     <div className="stack" style={{ gap: "24px" }}>
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -308,6 +319,7 @@ export default function ProfilKepengurusan({
                                 Tambah Pengurus
                             </button>
                         </form>
+                        )}
 
                         <div className="card table-wrap">
                             <table>
@@ -316,7 +328,7 @@ export default function ProfilKepengurusan({
                                         <th>Foto</th>
                                         <th>Nama &amp; Jabatan</th>
                                         <th>Divisi / Periode</th>
-                                        <th>Aksi</th>
+                                        {canEdit && <th>Aksi</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -333,30 +345,32 @@ export default function ProfilKepengurusan({
                                                 <span className="badge badge-info">{pg.divisi_nama}</span>{" "}
                                                 <span className={`badge ${pg.periode_aktif ? "badge-ok" : "badge-gray"}`}>{pg.periode_nama}</span>
                                             </td>
-                                            <td>
-                                                {pg.periode_aktif ? (
-                                                    <div className="row">
-                                                        <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
-                                                            Ganti Foto
-                                                            <input
-                                                                type="file"
-                                                                hidden
-                                                                accept=".jpg,.jpeg,.png,.webp"
-                                                                onChange={(e) => replacePhoto(`/admin/pengurus/${pg.id}/foto`, "foto", e.target.files[0])}
-                                                            />
-                                                        </label>
-                                                        <button
-                                                            type="button"
-                                                            className="btn btn-danger btn-sm"
-                                                            onClick={() => confirm(`Hapus pengurus ${pg.nama}?`) && router.delete(`/admin/pengurus/${pg.id}`)}
-                                                        >
-                                                            Hapus
-                                                        </button>
-                                                    </div>
-                                                ) : (
-                                                    <span className="muted text-sm">Arsip</span>
-                                                )}
-                                            </td>
+                                            {canEdit && (
+                                                <td>
+                                                    {pg.periode_aktif ? (
+                                                        <div className="row">
+                                                            <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
+                                                                Ganti Foto
+                                                                <input
+                                                                    type="file"
+                                                                    hidden
+                                                                    accept=".jpg,.jpeg,.png,.webp"
+                                                                    onChange={(e) => replacePhoto(`/admin/pengurus/${pg.id}/foto`, "foto", e.target.files[0])}
+                                                                />
+                                                            </label>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-danger btn-sm"
+                                                                onClick={() => confirm(`Hapus pengurus ${pg.nama}?`) && router.delete(`/admin/pengurus/${pg.id}`)}
+                                                            >
+                                                                Hapus
+                                                            </button>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="muted text-sm">Arsip</span>
+                                                    )}
+                                                </td>
+                                            )}
                                         </tr>
                                     ))}
                                 </tbody>
@@ -366,7 +380,8 @@ export default function ProfilKepengurusan({
                 )}
 
                 {activeTab === "banner" && (
-                    <div className="grid-2" style={{ alignItems: "start" }}>
+                    <div className={canEdit ? "grid-2" : "stack"} style={{ alignItems: "start" }}>
+                        {canEdit && (
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -410,6 +425,7 @@ export default function ProfilKepengurusan({
                                 Simpan Banner
                             </button>
                         </form>
+                        )}
 
                         <div className="card stack">
                             <h2>Daftar Banner Terjadwal</h2>
@@ -421,24 +437,26 @@ export default function ProfilKepengurusan({
                                         <MediaImage src={b.image_url} alt={b.judul} label={b.judul} height={150} />
                                         <strong>{b.judul}</strong>
                                         <div className="muted text-sm">{b.tampil_mulai} s.d. {b.tampil_sampai} {b.tautan ? `· ${b.tautan}` : ""}</div>
-                                        <div className="row">
-                                            <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
-                                                Ganti Gambar
-                                                <input
-                                                    type="file"
-                                                    hidden
-                                                    accept=".jpg,.jpeg,.png,.webp"
-                                                    onChange={(e) => replacePhoto(`/admin/banner/${b.id}/foto`, "gambar", e.target.files[0])}
-                                                />
-                                            </label>
-                                            <button
-                                                type="button"
-                                                className="btn btn-danger btn-sm"
-                                                onClick={() => confirm(`Hapus banner "${b.judul}"?`) && router.delete(`/admin/banner/${b.id}`)}
-                                            >
-                                                Hapus
-                                            </button>
-                                        </div>
+                                        {canEdit && (
+                                            <div className="row">
+                                                <label className="btn btn-outline btn-sm" style={{ cursor: "pointer" }}>
+                                                    Ganti Gambar
+                                                    <input
+                                                        type="file"
+                                                        hidden
+                                                        accept=".jpg,.jpeg,.png,.webp"
+                                                        onChange={(e) => replacePhoto(`/admin/banner/${b.id}/foto`, "gambar", e.target.files[0])}
+                                                    />
+                                                </label>
+                                                <button
+                                                    type="button"
+                                                    className="btn btn-danger btn-sm"
+                                                    onClick={() => confirm(`Hapus banner "${b.judul}"?`) && router.delete(`/admin/banner/${b.id}`)}
+                                                >
+                                                    Hapus
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
                                 ))
                             )}

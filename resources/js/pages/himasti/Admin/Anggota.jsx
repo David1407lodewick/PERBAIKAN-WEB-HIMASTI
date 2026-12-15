@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { router, useForm } from "@inertiajs/react";
+import { router, useForm, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { anggotaStatusBadge } from "../../../himasti/lib/format";
 
@@ -9,13 +9,21 @@ export default function Anggota({
     statusOptions = ["Aktif", "Tidak Aktif", "Alumni"],
     ringkasan = {},
     filters = {},
+    sdiSync = {},
 }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("anggota");
     const [statusFilter, setStatusFilter] = useState(filters.status || "");
     const [kelasFilter, setKelasFilter] = useState(filters.kelas_id || "");
     const [q, setQ] = useState(filters.q || "");
     const [selectedIds, setSelectedIds] = useState([]);
     const [bulkStatus, setBulkStatus] = useState("Alumni");
     const [editing, setEditing] = useState(null);
+
+    const syncForm = useForm({
+        angkatan: "",
+        include_alumni: true,
+    });
 
     const addForm = useForm({
         nim: "",
@@ -82,6 +90,21 @@ export default function Anggota({
         });
     };
 
+    const submitSync = (e) => {
+        e.preventDefault();
+        syncForm.post("/admin/anggota/sync-sdi");
+    };
+
+    const connectSdiHref = () => {
+        const params = new URLSearchParams();
+        if (String(syncForm.data.angkatan || "").trim() !== "") {
+            params.set("angkatan", String(syncForm.data.angkatan).trim());
+        }
+        params.set("include_alumni", syncForm.data.include_alumni ? "1" : "0");
+        const qs = params.toString();
+        return `/admin/anggota/connect-sdi${qs ? `?${qs}` : ""}`;
+    };
+
     return (
         <AdminLayout title="Data & Status Anggota" pageTitle="Kelola Data & Status Anggota HIMASTI">
             <div className="stack" style={{ gap: "24px" }}>
@@ -104,7 +127,67 @@ export default function Anggota({
                     </div>
                 </div>
 
-                {editing && (
+                {canEdit && (sdiSync.oidcEnabled || sdiSync.hasToken) && (
+                    <form onSubmit={submitSync} className="card stack">
+                        <div className="row-between" style={{ gap: "12px", flexWrap: "wrap" }}>
+                            <div>
+                                <h2>Sinkronisasi Anggota HIMASTI dari SDI / CIS</h2>
+                                <p className="muted text-sm" style={{ marginTop: "4px" }}>
+                                    Menarik data Mahasiswa &amp; Alumni khusus S1 Informatika (NIM <code>11S...</code> / username{" "}
+                                    <code>ifs...</code>). Status <strong>Aktif</strong> &amp; <strong>Alumni</strong> dipetakan otomatis,
+                                    sedangkan status <strong>Tidak Aktif</strong> dan kelas lokal tetap dipertahankan.
+                                </p>
+                            </div>
+                            <span className={`badge ${sdiSync.hasToken ? "badge-success" : "badge-warning"}`}>
+                                {sdiSync.hasToken ? "Token SDI Tersedia" : "Belum Terhubung ke SDI"}
+                            </span>
+                        </div>
+
+                        <div className="grid-3" style={{ alignItems: "end" }}>
+                            <div className="field">
+                                <label>Filter Angkatan (opsional)</label>
+                                <input
+                                    type="number"
+                                    min="2010"
+                                    max="2035"
+                                    placeholder="Kosongkan untuk semua angkatan"
+                                    value={syncForm.data.angkatan}
+                                    onChange={(e) => syncForm.setData("angkatan", e.target.value)}
+                                />
+                            </div>
+                            <div className="field">
+                                <label style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", paddingBottom: "8px" }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={Boolean(syncForm.data.include_alumni)}
+                                        onChange={(e) => syncForm.setData("include_alumni", e.target.checked)}
+                                    />
+                                    <span>Sertakan data Alumni S1 Informatika</span>
+                                </label>
+                            </div>
+                            <div className="row" style={{ gap: "8px", flexWrap: "wrap" }}>
+                                {sdiSync.hasToken ? (
+                                    <>
+                                        <button type="submit" className="btn btn-primary btn-sm" disabled={syncForm.processing}>
+                                            {syncForm.processing ? "Menyinkronkan..." : "Sinkronkan dari SDI Sekarang"}
+                                        </button>
+                                        {sdiSync.oidcEnabled && (
+                                            <a href={connectSdiHref()} className="btn btn-outline btn-sm" style={{ textDecoration: "none" }}>
+                                                Hubungkan Ulang Akun SDI
+                                            </a>
+                                        )}
+                                    </>
+                                ) : (
+                                    <a href={connectSdiHref()} className="btn btn-primary btn-sm" style={{ textDecoration: "none" }}>
+                                        Hubungkan Akun SDI &amp; Sinkronkan
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </form>
+                )}
+
+                {canEdit && editing && (
                     <form onSubmit={submitEdit} className="card stack" style={{ borderColor: "var(--primary)", background: "var(--accent-soft)" }}>
                         <div className="row-between">
                             <h2>Edit Anggota: {editing.nama} ({editing.nim})</h2>
@@ -151,6 +234,7 @@ export default function Anggota({
                     </form>
                 )}
 
+                {canEdit && (
                 <form
                     onSubmit={(e) => {
                         e.preventDefault();
@@ -207,6 +291,7 @@ export default function Anggota({
                         Tambah Anggota
                     </button>
                 </form>
+                )}
 
                 <div className="card stack">
                     <form onSubmit={applyFilter} className="grid-4" style={{ alignItems: "end" }}>
@@ -245,7 +330,7 @@ export default function Anggota({
                         </div>
                     </form>
 
-                    {selectedIds.length > 0 && (
+                    {canEdit && selectedIds.length > 0 && (
                         <form onSubmit={submitBulk} className="alert alert-info row-between" style={{ marginBottom: 0 }}>
                             <strong>{selectedIds.length} anggota dipilih untuk ubah status massal:</strong>
                             <div className="row">
@@ -265,31 +350,35 @@ export default function Anggota({
                         <table>
                             <thead>
                                 <tr>
-                                    <th style={{ width: "42px" }}>
-                                        <input
-                                            type="checkbox"
-                                            checked={anggotas.length > 0 && selectedIds.length === anggotas.length}
-                                            onChange={(e) => toggleAll(e.target.checked)}
-                                            aria-label="Pilih semua anggota"
-                                        />
-                                    </th>
+                                    {canEdit && (
+                                        <th style={{ width: "42px" }}>
+                                            <input
+                                                type="checkbox"
+                                                checked={anggotas.length > 0 && selectedIds.length === anggotas.length}
+                                                onChange={(e) => toggleAll(e.target.checked)}
+                                                aria-label="Pilih semua anggota"
+                                            />
+                                        </th>
+                                    )}
                                     <th>NIM &amp; Nama</th>
                                     <th>Kelas / Angkatan</th>
                                     <th>Status</th>
-                                    <th>Aksi</th>
+                                    {canEdit && <th>Aksi</th>}
                                 </tr>
                             </thead>
                             <tbody>
                                 {anggotas.map((a) => (
                                     <tr key={a.id}>
-                                        <td>
-                                            <input
-                                                type="checkbox"
-                                                checked={selectedIds.includes(a.id)}
-                                                onChange={() => toggleSelect(a.id)}
-                                                aria-label={`Pilih ${a.nama}`}
-                                            />
-                                        </td>
+                                        {canEdit && (
+                                            <td>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedIds.includes(a.id)}
+                                                    onChange={() => toggleSelect(a.id)}
+                                                    aria-label={`Pilih ${a.nama}`}
+                                                />
+                                            </td>
+                                        )}
                                         <td>
                                             <strong>{a.nama}</strong>
                                             <div className="muted text-sm">{a.nim} &middot; {a.email}</div>
@@ -301,11 +390,13 @@ export default function Anggota({
                                         <td>
                                             <span className={`badge ${anggotaStatusBadge(a.status)}`}>{a.status}</span>
                                         </td>
-                                        <td>
-                                            <button type="button" className="btn btn-outline btn-sm" onClick={() => startEdit(a)}>
-                                                Edit / Ubah Status
-                                            </button>
-                                        </td>
+                                        {canEdit && (
+                                            <td>
+                                                <button type="button" className="btn btn-outline btn-sm" onClick={() => startEdit(a)}>
+                                                    Edit / Ubah Status
+                                                </button>
+                                            </td>
+                                        )}
                                     </tr>
                                 ))}
                             </tbody>

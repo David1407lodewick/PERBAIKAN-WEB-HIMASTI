@@ -753,20 +753,8 @@ class PublicController extends Controller
             }
         }
 
-        $sponsors = MitraPartner::where('aktif', true)
-            ->orderBy('urutan')
-            ->orderBy('id')
-            ->limit(6)
-            ->get()
-            ->map(fn ($m) => [
-                'id' => $m->id,
-                'nama' => $m->nama,
-                'logo_url' => $m->logo_url,
-            ]);
-
         return Inertia::render('himasti/Public/EventDetail', [
             'event' => $this->serializeEvent($event),
-            'sponsors' => $sponsors,
             'cekQuery' => ['nomor' => $cekNomor, 'email' => $cekEmail],
             'cekHasil' => $cekHasil,
             'cekTidakDitemukan' => $cekTidakDitemukan,
@@ -833,6 +821,8 @@ class PublicController extends Controller
                 $statusAwal = $lockedEvent->biaya > 0 ? 'Menunggu Pembayaran' : 'Terdaftar';
                 $nomor = 'EVT-' . date('Y') . '-' . strtoupper(Str::random(6));
 
+                $instansiInput = trim((string) ($validated['instansi'] ?? ''));
+
                 return PendaftaranEvent::create([
                     'nomor' => $nomor,
                     'event_id' => $lockedEvent->id,
@@ -840,7 +830,7 @@ class PublicController extends Controller
                     'nama' => $anggota ? $anggota->nama : trim($validated['nama']),
                     'email' => $anggota ? $anggota->email : mb_strtolower(trim($validated['email'])),
                     'no_hp' => trim($validated['no_hp']),
-                    'instansi' => $validated['instansi'] ?: ($anggota ? "Institut Teknologi Del ({$anggota->nim})" : 'Umum'),
+                    'instansi' => $instansiInput !== '' ? $instansiInput : ($anggota ? "Institut Teknologi Del ({$anggota->nim}) - (Mahasiswa)" : '(Umum)'),
                     'status' => $statusAwal,
                     'dibuat_pada' => Carbon::now(),
                 ]);
@@ -1115,10 +1105,12 @@ class PublicController extends Controller
                     'id' => $first->id,
                     'capaian' => $first->capaian,
                     'nama_lomba' => $first->nama_lomba,
+                    'kategori' => $first->kategori ?: 'Lomba',
                     'tingkat_pill' => $normalizeTingkat($first->tingkat),
                     'peraih_label' => implode(', ', array_slice($names, 0, 3)) . (count($names) > 3 ? ' dkk.' : ''),
                     'angkatan' => count($angkatans) > 0 ? 'Angkatan ' . $angkatans[0] : null,
                     'tahun' => $tahun,
+                    'image_url' => $first->publicImageUrl() ?? $group->map(fn ($g) => $g->publicImageUrl())->filter()->first(),
                     'link_bukti' => $first->link_bukti,
                     'is_winner' => ! $isPartisipan,
                     'sort_date' => optional($first->tanggal)->format('Y-m-d') ?? '0000-00-00',
@@ -1134,9 +1126,11 @@ class PublicController extends Controller
                     'nama_peraih' => $pr->namaPeraih(),
                     'nama_lomba' => $pr->nama_lomba,
                     'capaian' => $pr->capaian,
+                    'kategori' => $pr->kategori ?: 'Lomba',
                     'penyelenggara' => $pr->penyelenggara,
                     'tingkat' => $pr->tingkat,
                     'tanggal' => optional($pr->tanggal)->format('d M Y'),
+                    'image_url' => $pr->publicImageUrl(),
                     'link_bukti' => $pr->link_bukti,
                     'has_bukti_file' => ! empty($pr->bukti),
                 ])->values(),
@@ -1155,6 +1149,40 @@ class PublicController extends Controller
             ],
             'daftarTahun' => range(2026, 2020),
             'filters' => ['tingkat' => $tingkat, 'tahun' => $tahun, 'q' => $q],
+        ]);
+    }
+
+    public function prestasiDetail(Prestasi $prestasi)
+    {
+        abort_if($prestasi->status !== 'Disetujui', 404);
+        $prestasi->load('anggota');
+
+        $tahun = optional($prestasi->tanggal)->format('Y') ?: '-';
+        $peraih = $prestasi->namaPeraih();
+        $penyelenggara = $prestasi->penyelenggara ?: 'Penyelenggara Resmi';
+        $tanggalFmt = optional($prestasi->tanggal)->format('d M Y') ?: '-';
+
+        $ringkasanDefault = "{$peraih} meraih capaian {$prestasi->capaian} pada ajang {$prestasi->nama_lomba} yang diselenggarakan oleh {$penyelenggara}.";
+        $detailDefault = "Prestasi tingkat {$prestasi->tingkat} pada {$tanggalFmt}. Peraih: {$peraih}" . ($prestasi->anggota?->angkatan ? " (Angkatan {$prestasi->anggota->angkatan})" : '') . '.';
+
+        return Inertia::render('himasti/Public/PrestasiDetail', [
+            'prestasi' => [
+                'id' => $prestasi->id,
+                'judul' => trim(($prestasi->capaian ? $prestasi->capaian . ' — ' : '') . $prestasi->nama_lomba),
+                'nama_lomba' => $prestasi->nama_lomba,
+                'capaian' => $prestasi->capaian,
+                'kategori' => $prestasi->kategori ?: 'Prestasi',
+                'tingkat' => $prestasi->tingkat,
+                'tahun' => $tahun,
+                'tanggal' => $tanggalFmt,
+                'penyelenggara' => $penyelenggara,
+                'nama_peraih' => $peraih,
+                'angkatan' => $prestasi->anggota?->angkatan ? 'Angkatan ' . $prestasi->anggota->angkatan : null,
+                'image_url' => $prestasi->publicImageUrl(),
+                'link_bukti' => $prestasi->link_bukti,
+                'ringkasan' => $prestasi->ringkasan ?: $ringkasanDefault,
+                'detail' => $prestasi->detail ?: $detailDefault,
+            ],
         ]);
     }
 

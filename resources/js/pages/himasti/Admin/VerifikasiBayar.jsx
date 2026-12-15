@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { router } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 import AdminLayout from "../../../himasti/layouts/AdminLayout";
 import { formatRupiah, generalStatusBadge } from "../../../himasti/lib/format";
 
-function PendingRow({ p }) {
+function PendingRow({ p, canEdit }) {
     const [alasan, setAlasan] = useState("");
     return (
         <div className="card stack" style={{ background: "var(--surface)", gap: "12px" }}>
@@ -20,34 +20,39 @@ function PendingRow({ p }) {
                     </a>
                 )}
             </div>
-            <div className="row">
-                <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    onClick={() => router.post(`/admin/verifikasi-bayar/${p.id}`, { keputusan: "setujui" })}
-                >
-                    Setujui (Sah Terdaftar)
-                </button>
-                <input
-                    type="text"
-                    placeholder="Alasan penolakan (wajib jika ditolak)..."
-                    value={alasan}
-                    onChange={(e) => setAlasan(e.target.value)}
-                    style={{ flex: 1, minWidth: "240px", padding: "9px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
-                />
-                <button
-                    type="button"
-                    className="btn btn-danger btn-sm"
-                    onClick={() => router.post(`/admin/verifikasi-bayar/${p.id}`, { keputusan: "tolak", alasan_tolak: alasan })}
-                >
-                    Tolak
-                </button>
-            </div>
+            {canEdit && (
+                <div className="row">
+                    <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        onClick={() => router.post(`/admin/verifikasi-bayar/${p.id}`, { keputusan: "setujui" })}
+                    >
+                        Setujui (Sah Terdaftar)
+                    </button>
+                    <input
+                        type="text"
+                        placeholder="Alasan penolakan (wajib jika ditolak)..."
+                        value={alasan}
+                        onChange={(e) => setAlasan(e.target.value)}
+                        style={{ flex: 1, minWidth: "240px", padding: "9px 12px", borderRadius: "10px", border: "1.5px solid var(--line)" }}
+                    />
+                    <button
+                        type="button"
+                        className="btn btn-danger btn-sm"
+                        onClick={() => router.post(`/admin/verifikasi-bayar/${p.id}`, { keputusan: "tolak", alasan_tolak: alasan })}
+                    >
+                        Tolak
+                    </button>
+                </div>
+            )}
         </div>
     );
 }
 
 export default function VerifikasiBayar({ pending = [], riwayat = [] }) {
+    const { currentPengurus } = usePage().props;
+    const canEdit = (currentPengurus?.editable_modules || []).includes("verifikasi_bayar");
+
     return (
         <AdminLayout title="Verifikasi Pembayaran Event" pageTitle="Verifikasi Bukti Pembayaran Peserta Event">
             <div className="stack" style={{ gap: "24px" }}>
@@ -56,7 +61,7 @@ export default function VerifikasiBayar({ pending = [], riwayat = [] }) {
                     {pending.length === 0 ? (
                         <div className="empty">Tidak ada bukti pembayaran yang menunggu verifikasi saat ini.</div>
                     ) : (
-                        pending.map((p) => <PendingRow key={p.id} p={p} />)
+                        pending.map((p) => <PendingRow key={p.id} p={p} canEdit={canEdit} />)
                     )}
                 </div>
 
