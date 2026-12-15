@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"/>
+	<classpathentry kind="src" output="bin/keyword" path="Keywords"/>
+	<classpathentry kind="src" output="bin/listener" path="Test Listeners"/>
+	<classpathentry kind="src" output="bin/lib" path="Libs"/>
+	<classpathentry kind="src" output="bin/groovy" path="Include/scripts/groovy"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core_1.0.0.202610270759.jar" sourcepath="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/source/com.kms.katalon.core/com.kms.katalon.core-sources.jar">
+		<attributes>
+			<attribute name="javadoc_location" value="file:/C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/apidocs/com.kms.katalon.core/"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/browsermob-core-2.1.5.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/dnsjava-3.6.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/groovy-3.0.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/jackson-coreutils-2.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/jackson-coreutils-equivalence-1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/javax.servlet-api_3.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/jna-5.18.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/json-schema-core-1.2.14.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/json-schema-validator-2.2.14.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/jzlib-1.1.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/katalon-image-recognition-1.0.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/littleproxy-1.1.0-beta-bmp-17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/mitm-2.1.5.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/mockito-core-5.2.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/mockito-inline-5.2.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/objenesis-3.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/selenium-shutterbug-1.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/swagger-parser-1.0.67-fat.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/lib/uri-template-0.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/net.sf.supercsv.super-csv_2.4.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.lang3_3.20.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.google.gson_2.14.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.jsoup_1.23.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.dbutils_1.6.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.oracle.database.jdbc.ojdbc11_21.18.0.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.postgresql.jdbc_42.7.11.jar"/>
+	<classpathentry kind="lib" path="c:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.osgi_3.24.300.v20260721-1251.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.constant_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.persistence.eclipselink_2.7.16.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.selenium-standalone_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/atu.testrecorder.screen-recorder_2.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.google.guava_33.7.1.jre.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.util_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.httpcomponents.httpclient_4.5.14.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.httpcomponents.httpcore_4.4.16.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.httpcomponents.httpmime_4.5.13.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.lang_2.6.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.greenrobot.eventbus_3.1.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/net.bytebuddy.byte-buddy_1.18.11.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.junit_4.13.2.v20230809-1000.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.fasterxml.jackson.core.jackson-databind_2.22.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.fasterxml.jackson.core.jackson-core_2.22.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.fasterxml.jackson.core.jackson-annotations_2.22.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.fasterxml.jackson.datatype.jackson-datatype-jdk8_2.22.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/slf4j.api_2.0.18.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.netlightbody_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.poi_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.commons-text_1.10.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.microsoft.sqlserver.mssql-jdbc_12.6.5.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/javassist_3.30.2.GA.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/graphql-java_22.3.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.glassfish.jaxb.runtime_2.3.6.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.glassfish.jaxb.txw2_2.3.6.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.dom4j_2.1.4.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.groovy-extended_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.sun.activation.javax.activation_1.2.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/jakarta.xml.bind-api_4.0.5.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.jface_3.40.0.v20260710-0650.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.logging_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/json_20240303.0.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/assertj-core_3.27.7.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.networknt.json-schema-validator_2.0.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.network.apache_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.network.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/java-dataloader_3.3.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.collections_3.2.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.commons-collections4_4.5.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.commons-beanutils_1.11.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.report.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-api_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-remote-driver_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-http_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/ch.qos.logback.classic_1.5.19.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/ch.qos.logback.core_1.5.19.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/log4j.over.slf4j_1.7.36.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.e4.core.contexts_1.13.300.v20260605-0605.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.github.oshi.oshi-core_6.9.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.sun.jna.platform_5.19.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/in.wilsonl.minifyhtml.minify-html_0.18.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.e4.core.di_1.9.900.v20260731-1431.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/jakarta.inject.jakarta.inject-api_2.0.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.poi.poi_5.5.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.poi.poi-ooxml_5.5.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.poi.poi-ooxml-full_5.5.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.math3_3.6.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.commons-io_2.22.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.commons-codec_1.22.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.logging.log4j.api_2.26.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.logging.log4j.to.slf4j_2.26.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.commons-compress_1.28.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.zaxxer.SparseBitSet_1.3.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.xmlbeans.xmlbeans_5.3.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/jakarta.annotation-api_2.1.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.google.genai.google-genai_1.59.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.osgi.service.event_1.4.1.202109301733.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.e4.core.services_2.5.400.v20260430-1313.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.settings_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-devtools-v153_4.49.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.logging_1.2.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.hamcrest.core_1.3.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-chrome-driver_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-chromium-driver_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-edge-driver_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-firefox-driver_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-safari-driver_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-ie-driver_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-manager_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-json_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core.appium_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-os_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.appium.java-client_10.0.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.equinox.security_1.4.700.v20250622-1644.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/jul.to.slf4j_2.0.16.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.equinox.common_3.21.0.v20260604-1221.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.platform.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.common_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.session.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.execution.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.mobile.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.tracking.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.platform_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.e4.core.di.annotations_1.8.500.v20260307-0017.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.entity_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.controller_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.composer.testops_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.application_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.gherkin_36.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.execution.webui_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.execution_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core.webui_1.0.0.202610270759.jar" sourcepath="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/source/com.kms.katalon.core.webui/com.kms.katalon.core.webui-sources.jar">
+		<attributes>
+			<attribute name="javadoc_location" value="file:/C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/apidocs/com.kms.katalon.core.webui/"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core.mobile_1.0.0.202610270759.jar" sourcepath="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/source/com.kms.katalon.core.mobile/com.kms.katalon.core.mobile-sources.jar">
+		<attributes>
+			<attribute name="javadoc_location" value="file:/C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/apidocs/com.kms.katalon.core.mobile/"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.tracking_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.equinox.registry_3.12.600.v20250906-0651.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/oauth2-oidc-sdk_11.29.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/dev.failsafe_3.3.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.fasterxml.jackson.datatype.jackson-datatype-jsr310_2.18.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/net.minidev.json-smart_2.5.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.selfhealing.execution_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.ai.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.ai_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.compare.core_3.8.900.v20260731-0809.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.preferences_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.integration.analytics_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.platform_1.0.23.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.google.api.grpc.proto-google-common-protos_2.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.dal_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.dal.file_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.e4.ui.di_1.5.700.v20250917-0901.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core.webservice_1.0.0.202610270759.jar" sourcepath="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/source/com.kms.katalon.core.webservice/com.kms.katalon.core.webservice-sources.jar">
+		<attributes>
+			<attribute name="javadoc_location" value="file:/C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/apidocs/com.kms.katalon.core.webservice/"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.groovy_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/reactive-streams_1.0.4.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.projectreactor.reactor-core_3.7.0.RELEASE.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.jetty.server_12.1.12.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.jetty.util_12.1.12.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.jetty.ee10.servlet_12.1.12.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.bedrockruntime_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.sdk-core_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.aws-core_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.regions_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.identity-spi_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.auth_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.http-auth-aws_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.http-auth_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.http-auth-spi_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.http-client-spi_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.apache5-client_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.protocol-core_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.aws-json-protocol_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.json-utils_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.third-party-jackson-core_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.checksums_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.checksums-spi_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.utils_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.retries_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.retries-spi_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.profiles_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.endpoints-spi_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.metrics-spi_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.jetty.io_12.1.12.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.console_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.seleniumhq.selenium.selenium-support_4.46.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.modelcontextprotocol.sdk.mcp-core_1.1.4.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.modelcontextprotocol.sdk.mcp-json-jackson2_1.1.4.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.execution.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/jakarta.servlet-api_6.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/net.sf.jopt-simple.jopt-simple_5.0.4.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.capability.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.execution_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.execution.mobile_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core.windows_1.0.0.202610270759.jar" sourcepath="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/source/com.kms.katalon.core.windows/com.kms.katalon.core.windows-sources.jar">
+		<attributes>
+			<attribute name="javadoc_location" value="file:/C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/apidocs/com.kms.katalon.core.windows/"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.project.core_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.vendors.openai_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.vendors.awsbedrock_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.vendors.proxyvole_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.search.core_3.16.700.v20260505-0615.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.jetbrains.kotlin.kotlin-stdlib_1.8.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.jetbrains.kotlin.kotlin-reflect_1.8.10.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.fasterxml.jackson.module.jackson-module-kotlin_2.18.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.squareup.okio_3.6.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.openai.openai-java-core_4.38.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.openai.openai-java-client-okhttp_4.38.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.squareup.okhttp3.okhttp_4.12.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.httpcomponents.client5.httpclient5_5.6.4.v20260809-1000.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.httpcomponents.core5.httpcore5_5.4.3.v20260625-1000.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.httpcomponents.core5.httpcore5-h2_5.4.3.v20260625-1000.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.eventstream.eventstream_1.0.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.execution.application_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.debug.core_3.24.0.v20260714-0955.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/net.lingala.zip4j_2.11.5.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.email_1.5.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/javax.mail-api_1.6.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.jdt.launching_3.24.300.v20260609-0435.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.custom.improvement_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.session_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.freemarker.freemarker_2.3.35.stable.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.eclipse.jface.text_3.31.100.v20260814-0956.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.vendors.jasper_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/bcprov_1.85.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.nimbusds.nimbus-jose-jwt_10.4.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.bidib.com.github.markusbernhardt.proxy-vole_1.1.7.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.commons-configuration2_2.12.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/delight-rhino-sandbox_0.2.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.mozilla.rhino-engine_1.7.15.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.webui.keyword_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.katalon.mobile.keyword_1.0.0.202610270759.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.text_1.15.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.apache.commons.commons-validator_1.7.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.xmlunit.xmlunit-core_2.10.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.android.tools.build.bundletool_1.18.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.android.tools.build.aapt2-proto_7.3.0.alpha07-8248216.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.google.protobuf.protobuf-java_3.22.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.google.protobuf.protobuf-java-util_3.22.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.google.dagger.dagger_2.28.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/javax.inject.javax.inject_1.0.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.google.guava.failureaccess_1.0.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core.cucumber_1.0.0.202610270759.jar" sourcepath="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/source/com.kms.katalon.core.cucumber/com.kms.katalon.core.cucumber-sources.jar">
+		<attributes>
+			<attribute name="javadoc_location" value="file:/C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/apidocs/com.kms.katalon.core.cucumber/"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.ci-environment_12.0.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.cucumber-core_7.34.9.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.cucumberexpressions_18.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.cucumber-gherkin_7.34.9.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.cucumber-gherkin-messages_7.34.9.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.cucumber-java_7.34.9.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.cucumber-json-formatter_0.3.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.cucumber-junit_7.34.9.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.cucumber-plugin_7.34.9.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.datatable_7.34.9.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.docstring_7.34.9.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.html-formatter_22.3.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.junit-xml-formatter_0.11.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.pretty-formatter_2.4.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.messages_30.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.messages-ndjson_0.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.query_14.7.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.cucumber.tag-expressions_8.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.fasterxml.jackson.module.jackson-module-parameter-names_2.22.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/wsdl4j_1.6.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/jakarta.xml.ws-api_2.3.3.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/jakarta.xml.soap-api_1.4.2.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.atlassian.oai.swagger-request-validator-core_2.38.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.compat-spec-parser_1.0.67.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.core.v3.swagger-annotations_2.2.31.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.core.v3.swagger-core_2.2.14.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.core.v3.swagger-models_2.2.14.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.parser.v3.swagger-parser-core_2.1.16.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.parser.v3.swagger-parser-v2-converter_2.1.16.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.github.java-json-tools.btf_1.3.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.fasterxml.jackson.dataformat.jackson-dataformat-yaml_2.21.4.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.yaml.snakeyaml_2.5.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.github.java-json-tools.msg-simple_1.2.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/joda-time_2.10.5.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.googlecode.libphonenumber_8.11.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.parser.v3.swagger-parser_2.1.16.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.parser.v3.swagger-parser-v3_2.1.16.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.swagger.parser_1.0.67.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.narupley.not-going-to-be-commons-ssl_0.3.20.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.rest-assured_4.5.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.rest-assured.common_4.5.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.rest-assured.json-path_4.5.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.rest-assured.json-schema-validator_4.5.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/io.rest-assured.xml-path_4.5.1.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.hamcrest_2.1.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/software.amazon.awssdk.annotations_2.46.17.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core.llm_1.0.0.202610270759.jar" sourcepath="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/source/com.kms.katalon.core.llm/com.kms.katalon.core.llm-sources.jar">
+		<attributes>
+			<attribute name="javadoc_location" value="file:/C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/apidocs/com.kms.katalon.core.llm/"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.kms.katalon.core.testng_1.0.0.202610270759.jar" sourcepath="C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/source/com.kms.katalon.core.testng/com.kms.katalon.core.testng-sources.jar">
+		<attributes>
+			<attribute name="javadoc_location" value="file:/C:/Users/User/.katalon/packages/KS-11.7.0/configuration/resources/apidocs/com.kms.katalon.core.testng/"/>
+		</attributes>
+	</classpathentry>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/org.testng_7.8.0.jar"/>
+	<classpathentry kind="lib" path="C:/Users/User/.katalon/packages/KS-11.7.0/plugins/com.beust.jcommander_1.82.0.jar"/>
+	<classpathentry kind="con" path="GROOVY_SUPPORT"/>
+	<classpathentry kind="output" path="bin"/>
+</classpath>
