@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-034 Pengurus memproses aspirasi dan mengirim tanggapan</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>bf5bb51c-408b-404b-97a6-fcd056853c27</testCaseGuid>
+</TestCaseEntity>

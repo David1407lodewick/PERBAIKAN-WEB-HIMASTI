@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-033 Pengurus membuka inbox aspirasi</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>69fca56a-4324-43b0-b26b-690794a4cfcc</testCaseGuid>
+</TestCaseEntity>

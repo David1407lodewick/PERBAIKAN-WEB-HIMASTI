@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-027 Mengirim aspirasi dengan identitas</name>
+   <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>createdByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>createdByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>96069b26-1f75-400e-a67d-3f4daed33005</testCaseGuid>
+</TestCaseEntity>

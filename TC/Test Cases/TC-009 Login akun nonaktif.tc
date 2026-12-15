@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-009 Login akun nonaktif</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>c41deab0-5c88-4ffe-a584-c4dd7048cc5e</testCaseGuid>
+</TestCaseEntity>

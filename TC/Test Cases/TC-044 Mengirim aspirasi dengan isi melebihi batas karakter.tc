@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-044 Mengirim aspirasi dengan isi melebihi batas karakter</name>
+   <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>createdByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>createdByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>dfaeb116-edb6-4f85-9d0e-831740100fe3</testCaseGuid>
+</TestCaseEntity>

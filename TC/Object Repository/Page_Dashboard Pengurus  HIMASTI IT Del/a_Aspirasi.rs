@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebElementEntity>
+   <description></description>
+   <name>a_Aspirasi</name>
+   <tag></tag>
+   <elementGuidId>9504b617-2850-4f37-b198-f355d8710acb</elementGuidId>
+   <selectorCollection>
+      <entry>
+         <key>XPATH</key>
+         <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' adm-nav-link ') and (@href = '/admin/aspirasi')]</value>
+      </entry>
+      <entry>
+         <key>BASIC</key>
+         <value>//*[@href = '/admin/aspirasi' and (text() = 'Aspirasi' or . = 'Aspirasi')]</value>
+      </entry>
+      <entry>
+         <key>CSS</key>
+         <value>.adm-nav-link[href=&quot;\/admin\/aspirasi&quot;]</value>
+      </entry>
+   </selectorCollection>
+   <selectorMethod>XPATH</selectorMethod>
+   <smartLocatorCollection>
+      <entry>
+         <key>SMART_LOCATOR</key>
+         <value>internal:role=link[name=&quot;Aspirasi&quot;i]</value>
+      </entry>
+   </smartLocatorCollection>
+   <smartLocatorEnabled>false</smartLocatorEnabled>
+   <useRalativeImagePath>true</useRalativeImagePath>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>tag</name>
+      <type>Main</type>
+      <value>a</value>
+      <webElementGuid>97b5969a-32d0-49aa-b3bc-8579454b96a2</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>class</name>
+      <type>Main</type>
+      <value>adm-nav-link </value>
+      <webElementGuid>5fc67242-5a46-4691-bd70-540502cc7189</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>href</name>
+      <type>Main</type>
+      <value>/admin/aspirasi</value>
+      <webElementGuid>d9822bbe-539a-4c89-8651-2f1ca60b8bd9</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>text</name>
+      <type>Main</type>
+      <value>Aspirasi</value>
+      <webElementGuid>a741f8ab-54c7-4a82-ad4a-bcd489373a52</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>parent</name>
+      <type>Main</type>
+      <value>md5.v1-5c140f2d506deb1279575167bd775a3f</value>
+      <webElementGuid>cb7cd9de-2eb3-4133-9dd1-7fa304e70397</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath</name>
+      <type>Main</type>
+      <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' adm-nav-link ') and (@href = '/admin/aspirasi')]</value>
+      <webElementGuid>43c1af95-1a60-474c-883e-aece788e5a21</webElementGuid>
+   </webElementProperties>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:attributes</name>
+      <type>Main</type>
+      <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' adm-nav-link ') and (@href = '/admin/aspirasi')]</value>
+      <webElementGuid>c7ca7bd6-021f-454c-802a-9964edb05b2f</webElementGuid>
+   </webElementXpaths>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:customAttributes</name>
+      <type>Main</type>
+      <value>//a[@href = '/admin/aspirasi' and (text() = 'Aspirasi' or . = 'Aspirasi')]</value>
+      <webElementGuid>8479a9c8-0e61-4ddd-b60c-3516d7a6a1f0</webElementGuid>
+   </webElementXpaths>
+</WebElementEntity>

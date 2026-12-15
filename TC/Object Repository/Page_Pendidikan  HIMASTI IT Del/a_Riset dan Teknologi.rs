@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<WebElementEntity>
+   <description></description>
+   <name>a_Riset dan Teknologi</name>
+   <tag></tag>
+   <elementGuidId>61d6e218-9853-4cb9-896f-7a222ee5bc68</elementGuidId>
+   <selectorCollection>
+      <entry>
+         <key>XPATH</key>
+         <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-divisi-lain-pill ') and (position() = 2)]</value>
+      </entry>
+      <entry>
+         <key>CSS</key>
+         <value>.figma-divisi-lain-pill:nth-child(2)</value>
+      </entry>
+   </selectorCollection>
+   <selectorMethod>XPATH</selectorMethod>
+   <smartLocatorCollection>
+      <entry>
+         <key>SMART_LOCATOR</key>
+         <value>internal:role=link[name=&quot;Riset dan Teknologi&quot;i]</value>
+      </entry>
+   </smartLocatorCollection>
+   <smartLocatorEnabled>false</smartLocatorEnabled>
+   <useRalativeImagePath>true</useRalativeImagePath>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>tag</name>
+      <type>Main</type>
+      <value>a</value>
+      <webElementGuid>78712bcc-d3b0-4ca4-8f87-cf490a3be084</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>class</name>
+      <type>Main</type>
+      <value>figma-divisi-lain-pill</value>
+      <webElementGuid>a5a7e5a9-9e07-40b8-870b-3862c59db7b0</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>href</name>
+      <type>Main</type>
+      <value>/divisi/4</value>
+      <webElementGuid>80e51545-c8d9-490a-b93b-af9e5dd81504</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>true</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>text</name>
+      <type>Main</type>
+      <value>Riset dan Teknologi</value>
+      <webElementGuid>17675689-0ba7-4eeb-b810-51c6e4b5e9c0</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>parent</name>
+      <type>Main</type>
+      <value>md5.v1-cda1631a02e81202b5fb42d4133bf636</value>
+      <webElementGuid>c2fedf19-9b9b-4da1-a42e-9726504080d2</webElementGuid>
+   </webElementProperties>
+   <webElementProperties>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath</name>
+      <type>Main</type>
+      <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-divisi-lain-pill ') and (position() = 2)]</value>
+      <webElementGuid>9c9dbea3-9702-4aaf-a572-f70d87175f5f</webElementGuid>
+   </webElementProperties>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:attributes</name>
+      <type>Main</type>
+      <value>//*[@class and contains(concat(' ', normalize-space(@class), ' '), ' figma-divisi-lain-pill ') and (position() = 2)]</value>
+      <webElementGuid>dbfa77cf-3941-4a53-9a91-fe36ca863bd0</webElementGuid>
+   </webElementXpaths>
+   <webElementXpaths>
+      <isSelected>false</isSelected>
+      <matchCondition>equals</matchCondition>
+      <name>xpath:customAttributes</name>
+      <type>Main</type>
+      <value>//a[@href = '/divisi/4' and (text() = 'Riset dan Teknologi' or . = 'Riset dan Teknologi')]</value>
+      <webElementGuid>aed35698-5d83-4761-9039-b6cec4de06c0</webElementGuid>
+   </webElementXpaths>
+</WebElementEntity>

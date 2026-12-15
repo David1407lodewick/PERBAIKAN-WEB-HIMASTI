@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-042 Mengirim aspirasi dengan kategori tidak sesuai ketentuan</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>2077f72d-30bc-48e7-ac4b-034482eb9802</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-010 Login akun yang memenuhi syarat anggota</name>
+   <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>createdByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>createdByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>3067deb9-e74c-41b5-b07f-8d6d2135be7d</testCaseGuid>
+</TestCaseEntity>

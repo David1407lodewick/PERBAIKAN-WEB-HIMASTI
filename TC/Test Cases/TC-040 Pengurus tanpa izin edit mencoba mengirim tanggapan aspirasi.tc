@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-040 Pengurus tanpa izin edit mencoba mengirim tanggapan aspirasi</name>
+   <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>createdByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>createdByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>342acbe2-6b0e-4b85-8183-6b208e581f1e</testCaseGuid>
+</TestCaseEntity>

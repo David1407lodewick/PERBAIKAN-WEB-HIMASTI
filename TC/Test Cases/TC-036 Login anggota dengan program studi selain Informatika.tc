@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-036 Login anggota dengan program studi selain Informatika</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>aa2707b7-deaf-4bfe-907e-4afead7d07ac</testCaseGuid>
+</TestCaseEntity>

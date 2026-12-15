@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description></description>
+   <name>TC-003 Login dengan username tidak terdaftar</name>
+   <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>createdByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>David Lodewick Simbolon</value>
+         </entry>
+         <entry>
+            <key>createdByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>d5b76310-a4f5-4cf1-940d-35fe6d60477f</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>4ba46b02-4171-4b72-8cbc-aec6f3b863f1</testCaseGuid>
+</TestCaseEntity>
